@@ -1,0 +1,3084 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Chandramallika, Code Sakura & My Love — 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@600;700&family=Playfair+Display:ital,wght@0,600;1,500;1,600&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 42%, #181108 0%, #0a0704 55%, #030202 100%);
+      color: #f8ecd4;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: background 0.7s ease;
+    }
+
+    body.theme-sakura {
+      background: radial-gradient(circle at 50% 46%, #0b070c 0%, #030305 56%, #000000 100%);
+      color: #fceaf0;
+    }
+
+    body.theme-portrait {
+      background: radial-gradient(circle at 50% 48%, #12080c 0%, #050204 58%, #000000 100%);
+      color: #fde8ec;
+    }
+
+    #canvas-wrap {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transition: opacity 0.35s ease;
+    }
+    #canvas-wrap.fading { opacity: 0; }
+
+    /* Top Header */
+    .hud-top {
+      position: fixed;
+      top: 14px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .brand-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(18px, 3vw, 24px);
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      color: #ffe396;
+      text-shadow: 0 2px 14px rgba(255, 185, 45, 0.32);
+      transition: color 0.5s ease, text-shadow 0.5s ease;
+    }
+    body.theme-sakura .brand-title {
+      color: #ffd0df;
+      text-shadow: 0 2px 18px rgba(255, 120, 165, 0.48);
+    }
+    body.theme-portrait .brand-title {
+      color: #ffd6dc;
+      text-shadow: 0 2px 18px rgba(255, 72, 102, 0.48);
+    }
+    .brand-sub {
+      margin-top: 2px;
+      font-size: 11px;
+      color: rgba(255, 231, 178, 0.68);
+      letter-spacing: 0.3px;
+      transition: color 0.5s ease;
+    }
+    body.theme-sakura .brand-sub   { color: rgba(255, 214, 228, 0.68); }
+    body.theme-portrait .brand-sub { color: rgba(255, 210, 218, 0.72); }
+
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+    .scene-badge {
+      font-size: 11px;
+      font-weight: 600;
+      color: rgba(255, 236, 196, 0.88);
+      background: rgba(20, 14, 7, 0.68);
+      border: 1px solid rgba(255, 200, 80, 0.28);
+      backdrop-filter: blur(8px);
+      padding: 6px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    body.theme-sakura .scene-badge {
+      color: rgba(255, 226, 236, 0.92);
+      background: rgba(16, 12, 20, 0.72);
+      border-color: rgba(255, 154, 188, 0.32);
+    }
+    body.theme-portrait .scene-badge {
+      color: rgba(255, 224, 230, 0.94);
+      background: rgba(24, 10, 14, 0.76);
+      border-color: rgba(255, 102, 128, 0.36);
+    }
+
+    .hint-pill {
+      font-size: 11px;
+      color: rgba(255, 232, 185, 0.72);
+      background: rgba(20, 14, 7, 0.62);
+      border: 1px solid rgba(255, 200, 80, 0.22);
+      backdrop-filter: blur(8px);
+      padding: 6px 11px;
+      border-radius: 999px;
+    }
+    body.theme-sakura .hint-pill {
+      color: rgba(255, 220, 232, 0.72);
+      background: rgba(16, 12, 20, 0.68);
+      border-color: rgba(255, 154, 188, 0.24);
+    }
+    body.theme-portrait .hint-pill {
+      color: rgba(255, 218, 224, 0.74);
+      background: rgba(22, 10, 14, 0.70);
+      border-color: rgba(255, 102, 128, 0.26);
+    }
+
+    /* Scene 2 Japanese Board Button */
+    #sakura-tools {
+      position: fixed;
+      top: 64px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: rgba(22, 13, 18, 0.76);
+      border: 1px solid rgba(255, 168, 198, 0.34);
+      backdrop-filter: blur(10px);
+      padding: 5px 8px;
+      border-radius: 999px;
+      z-index: 14;
+    }
+    #sakura-tools.show { display: flex; }
+    .sakura-board-btn {
+      background: linear-gradient(135deg, #f3d2a2, #c98f52);
+      color: #241206;
+      border: none;
+      border-radius: 999px;
+      padding: 5px 13px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 0 14px rgba(243, 195, 130, 0.35);
+      transition: transform 0.16s ease;
+      white-space: nowrap;
+    }
+    .sakura-board-btn:hover { transform: scale(1.03); }
+    .sakura-board-btn:active { transform: scale(0.96); }
+
+    /* Japanese Wooden Ema Board Reader Modal */
+    #ema-modal {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(4, 2, 6, 0.72);
+      backdrop-filter: blur(8px);
+      z-index: 30;
+      padding: 20px;
+    }
+    #ema-modal.show { display: flex; }
+    .ema-plaque {
+      position: relative;
+      width: min(90vw, 400px);
+      padding: 56px 28px 30px;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(120, 72, 32, 0.08) 0px,
+          rgba(120, 72, 32, 0.08) 2px,
+          transparent 2px,
+          transparent 11px
+        ),
+        linear-gradient(180deg, #ecd1a6 0%, #d8ad75 55%, #c59359 100%);
+      color: #2c170b;
+      clip-path: polygon(50% 0%, 100% 16%, 100% 100%, 0% 100%, 0% 16%);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8), inset 0 0 0 4px rgba(92, 48, 22, 0.55);
+      text-align: center;
+      animation: emaSwing 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes emaSwing {
+      0%   { opacity: 0; transform: translateY(-18px) rotate(-3deg) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) rotate(0deg) scale(1); }
+    }
+    .ema-hole {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #2b130a;
+      border: 2.5px solid #b91c1c;
+      margin: -22px auto 14px;
+      box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.28);
+    }
+    .ema-heading {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+      color: #8c2d3b;
+      margin-bottom: 12px;
+    }
+    .ema-text {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-style: italic;
+      font-size: clamp(16px, 4.2vw, 20px);
+      line-height: 1.6;
+      color: #271309;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+    .ema-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid rgba(92, 48, 22, 0.26);
+      padding-top: 12px;
+    }
+    .ema-seal {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border: 2px solid #b91c1c;
+      border-radius: 4px;
+      color: #b91c1c;
+      font-weight: 800;
+      font-size: 15px;
+      background: rgba(185, 28, 28, 0.08);
+    }
+    .ema-close {
+      background: #472112;
+      color: #fcebd2;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Scene 3 Photo Toolbar */
+    #portrait-tools {
+      position: fixed;
+      top: 64px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: none;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+      background: rgba(22, 10, 14, 0.78);
+      border: 1px solid rgba(255, 102, 128, 0.32);
+      backdrop-filter: blur(10px);
+      padding: 5px 8px;
+      border-radius: 999px;
+      z-index: 14;
+      max-width: 95vw;
+    }
+    #portrait-tools.show { display: flex; }
+    .p-tool-btn {
+      background: rgba(255, 92, 120, 0.16);
+      color: #ffdce2;
+      border: 1px solid rgba(255, 110, 136, 0.32);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .p-tool-btn:hover {
+      background: rgba(255, 92, 120, 0.34);
+      color: #ffffff;
+    }
+    .p-tool-btn.primary {
+      background: linear-gradient(135deg, #ff6b86, #e11d48);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 0 12px rgba(244, 63, 94, 0.42);
+    }
+    .p-tool-btn.save-btn {
+      background: linear-gradient(135deg, #34d399, #059669);
+      border-color: transparent;
+      color: #041b11;
+      font-weight: 700;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.42);
+    }
+
+    /* Scene 3 Dedicated Note Card Below Her Photo */
+    #photo-note-card {
+      position: fixed;
+      left: 50%;
+      bottom: 72px;
+      transform: translateX(-50%) translateY(14px);
+      width: min(92vw, 620px);
+      padding: 13px 18px 14px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(28, 10, 16, 0.84) 0%, rgba(16, 6, 10, 0.90) 100%);
+      border: 1px solid rgba(255, 112, 140, 0.34);
+      box-shadow: 0 10px 34px rgba(0, 0, 0, 0.65), 0 0 22px rgba(244, 63, 94, 0.16);
+      backdrop-filter: blur(12px);
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+      z-index: 13;
+    }
+    #photo-note-card.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+    #photo-note-card.minimized {
+      width: auto;
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+    #photo-note-card.minimized .photo-note-body {
+      display: none;
+    }
+    .photo-note-head {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    #photo-note-card.minimized .photo-note-head {
+      margin-bottom: 0;
+    }
+    .photo-note-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: #ff99ad;
+    }
+    .photo-note-toggle {
+      background: rgba(255, 112, 140, 0.18);
+      color: #ffdce4;
+      border: 1px solid rgba(255, 112, 140, 0.34);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .photo-note-body {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-style: italic;
+      font-size: clamp(12.5px, 2.3vw, 15px);
+      line-height: 1.58;
+      color: #ffe7ec;
+      text-shadow: 0 1px 10px rgba(255, 80, 112, 0.25);
+      max-height: 24vh;
+      overflow-y: auto;
+    }
+
+    /* Toast Message */
+    #toast-msg {
+      position: fixed;
+      top: 118px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      background: rgba(12, 28, 20, 0.92);
+      border: 1px solid rgba(52, 211, 153, 0.5);
+      color: #d1fae5;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 8px 16px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      z-index: 25;
+      text-align: center;
+      max-width: 92vw;
+    }
+    #toast-msg.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Centered First-Time Photo Picker Card */
+    #photo-picker-overlay {
+      position: fixed;
+      left: 50%;
+      top: 46%;
+      transform: translate(-50%, -50%);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+      width: min(88vw, 360px);
+      padding: 24px 20px;
+      border-radius: 20px;
+      background: rgba(24, 10, 15, 0.88);
+      border: 1px solid rgba(255, 110, 138, 0.42);
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.72), 0 0 32px rgba(244, 63, 94, 0.22);
+      backdrop-filter: blur(14px);
+      z-index: 15;
+    }
+    #photo-picker-overlay.show { display: flex; }
+    .picker-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 20px;
+      color: #ffd6de;
+    }
+    .picker-desc {
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: rgba(255, 224, 232, 0.82);
+    }
+    .picker-cta {
+      background: linear-gradient(135deg, #ff6b86, #e11d48);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 11px 22px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 18px rgba(244, 63, 94, 0.48);
+      transition: transform 0.16s ease;
+    }
+    .picker-cta:active { transform: scale(0.96); }
+
+    /* Quote Overlay (Scenes 1 & 2) */
+    #quote-box {
+      position: fixed;
+      left: 50%;
+      bottom: 84px;
+      transform: translateX(-50%) translateY(14px);
+      text-align: center;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 1s ease, transform 1s ease;
+      z-index: 10;
+      width: min(92vw, 560px);
+      padding: 10px 18px;
+      border-radius: 14px;
+      background: radial-gradient(circle, rgba(20, 13, 5, 0.66) 0%, rgba(10, 7, 3, 0.14) 100%);
+    }
+    body.theme-sakura #quote-box {
+      background: radial-gradient(circle, rgba(20, 10, 16, 0.68) 0%, rgba(4, 3, 6, 0.12) 100%);
+    }
+    #quote-box.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .quote-bn {
+      font-family: 'Noto Serif Bengali', serif;
+      font-size: clamp(15px, 3vw, 20px);
+      font-weight: 600;
+      color: #ffe59e;
+      text-shadow: 0 2px 16px rgba(255, 186, 48, 0.45);
+      line-height: 1.48;
+    }
+    body.theme-sakura .quote-bn {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-style: italic;
+      color: #ffd9e6;
+      text-shadow: 0 2px 18px rgba(255, 118, 165, 0.52);
+    }
+    .quote-en {
+      margin-top: 4px;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-style: italic;
+      font-size: clamp(12px, 2vw, 14px);
+      color: rgba(255, 236, 195, 0.86);
+    }
+    body.theme-sakura .quote-en { color: rgba(255, 224, 235, 0.78); }
+
+    /* Bottom Control Bar */
+    .hud-bottom {
+      position: fixed;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+      background: rgba(16, 11, 6, 0.76);
+      border: 1px solid rgba(255, 200, 82, 0.24);
+      backdrop-filter: blur(12px);
+      padding: 7px 10px;
+      border-radius: 999px;
+      z-index: 12;
+      max-width: 96vw;
+      transition: background 0.5s ease, border-color 0.5s ease;
+    }
+    body.theme-sakura .hud-bottom {
+      background: rgba(12, 10, 16, 0.78);
+      border-color: rgba(255, 154, 188, 0.28);
+    }
+    body.theme-portrait .hud-bottom {
+      background: rgba(20, 8, 12, 0.82);
+      border-color: rgba(255, 102, 128, 0.30);
+    }
+
+    .ctrl-btn {
+      background: transparent;
+      color: rgba(255, 236, 196, 0.82);
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    body.theme-sakura .ctrl-btn   { color: rgba(255, 224, 234, 0.82); }
+    body.theme-portrait .ctrl-btn { color: rgba(255, 220, 228, 0.84); }
+    .ctrl-btn:hover {
+      color: #fff4d2;
+      background: rgba(255, 196, 68, 0.14);
+    }
+    body.theme-sakura .ctrl-btn:hover {
+      color: #fff0f5;
+      background: rgba(255, 138, 178, 0.16);
+    }
+    body.theme-portrait .ctrl-btn:hover {
+      color: #fff0f3;
+      background: rgba(255, 92, 120, 0.18);
+    }
+    .ctrl-btn.active {
+      color: #1a1004;
+      background: linear-gradient(135deg, #ffd86b, #f4a428);
+      font-weight: 600;
+      box-shadow: 0 0 14px rgba(255, 188, 52, 0.38);
+    }
+    body.theme-sakura .ctrl-btn.active {
+      color: #1d0810;
+      background: linear-gradient(135deg, #ffc4d6, #ff7aa2);
+      box-shadow: 0 0 14px rgba(255, 122, 162, 0.42);
+    }
+    body.theme-portrait .ctrl-btn.active {
+      color: #ffffff;
+      background: linear-gradient(135deg, #ff6b86, #e11d48);
+      box-shadow: 0 0 14px rgba(244, 63, 94, 0.46);
+    }
+
+    .btn-next {
+      background: linear-gradient(135deg, #ffdf7d, #f59e0b);
+      color: #1b0f03;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 0 16px rgba(255, 188, 52, 0.42);
+      transition: transform 0.18s ease, box-shadow 0.2s ease, background 0.4s ease;
+      white-space: nowrap;
+    }
+    .btn-next:hover {
+      transform: translateY(-1px) scale(1.03);
+      box-shadow: 0 0 22px rgba(255, 196, 72, 0.62);
+    }
+    .btn-next:active { transform: scale(0.97); }
+    body.theme-sakura .btn-next {
+      background: linear-gradient(135deg, #ffb8ce, #ff6b98);
+      color: #1d060f;
+      box-shadow: 0 0 16px rgba(255, 118, 162, 0.48);
+    }
+    body.theme-portrait .btn-next {
+      background: linear-gradient(135deg, #ff7590, #e11d48);
+      color: #ffffff;
+      box-shadow: 0 0 16px rgba(244, 63, 94, 0.52);
+    }
+
+    .divider {
+      width: 1px;
+      height: 16px;
+      background: rgba(255, 210, 110, 0.22);
+      margin: 0 2px;
+    }
+    body.theme-sakura .divider   { background: rgba(255, 165, 195, 0.24); }
+    body.theme-portrait .divider { background: rgba(255, 112, 138, 0.26); }
+
+    @media (max-width: 680px) {
+      .hint-pill { display: none; }
+      .hud-bottom {
+        border-radius: 18px;
+        padding: 6px 8px;
+        gap: 4px;
+      }
+      .ctrl-btn { padding: 5px 8px; font-size: 11px; }
+      .btn-next { padding: 5px 11px; font-size: 11px; }
+      #portrait-tools, #sakura-tools { top: 66px; border-radius: 16px; }
+      #photo-note-card {
+        bottom: 92px;
+        padding: 11px 14px 12px;
+      }
+      .photo-note-body { font-size: 12.2px; line-height: 1.52; }
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas-wrap"></div>
+
+  <div class="hud-top">
+    <div>
+      <div class="brand-title" id="brand-title">Chandramallika</div>
+      <div class="brand-sub" id="brand-sub">Pure Typography 3D Flower</div>
+    </div>
+    <div class="top-right">
+      <div class="hint-pill">Drag to rotate &bull; Scroll / Pinch to zoom</div>
+      <div class="scene-badge" id="scene-badge" title="Switch Scene">1 / 3</div>
+    </div>
+  </div>
+
+  <!-- Scene 2 Japanese Board Quick-Read Button -->
+  <div id="sakura-tools">
+    <button class="sakura-board-btn" id="btn-read-ema">&#128220; Read Hanging Note</button>
+  </div>
+
+  <!-- Japanese Wooden Ema Board Popup (Click 3D board or button to read closely) -->
+  <div id="ema-modal">
+    <div class="ema-plaque">
+      <div class="ema-hole"></div>
+      <div class="ema-heading">&#127800; For You &bull; Wishing Board &#127800;</div>
+      <div class="ema-text">“Ful jhore jabe, somoy bodlabe, kintu tomar proti amar bhalobasha kokhono kombe na.”</div>
+      <div class="ema-footer">
+        <div class="ema-seal" title="Love">愛</div>
+        <button class="ema-close" id="btn-close-ema">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scene 3 Controls -->
+  <div id="portrait-tools">
+    <input type="file" id="photo-input" accept="image/*" style="display:none;" />
+    <button class="p-tool-btn primary" id="btn-upload-photo">&#128247; Photo</button>
+    <button class="p-tool-btn" id="btn-rotate-photo">&#8635; Rotate</button>
+    <button class="p-tool-btn" id="btn-word-mode">Words: Both</button>
+    <button class="p-tool-btn" id="btn-density">Detail: Ultra</button>
+    <button class="p-tool-btn save-btn" id="btn-export-html" style="display:none;" title="Download index.html with photo permanently inside for live hosting">&#11015; Save w/ Photo</button>
+  </div>
+
+  <!-- Scene 3 Heartfelt Note Below Her Photo -->
+  <div id="photo-note-card">
+    <div class="photo-note-head">
+      <span class="photo-note-label">&hearts; For My Love &hearts;</span>
+      <button class="photo-note-toggle" id="btn-toggle-note">Hide</button>
+    </div>
+    <div class="photo-note-body">
+      “Babyyy, hajar manush-er bhire amar chokh sobsomoy sudhu tomakei khoje, karon tomar moto kew amar mon-ta bojhe na. Tomar choto choto abdar, tomar hasi, ar tomar sathe katano protita somoy niyei amar bhalo thaka. Ami khub boro kichu chai na, sudhu chai tumi sobsomoy khushi thako ar amar pashe thako. Tumi amar sobcheye priyo manush, aaj-o ar sarajibon-o.”
+    </div>
+  </div>
+
+  <div id="toast-msg"></div>
+
+  <!-- Shown only if photo is not yet embedded or loaded -->
+  <div id="photo-picker-overlay">
+    <div class="picker-title">My Love &mdash; Exact Photo</div>
+    <div class="picker-desc">
+      Tomar <b>IMG-20261213-WA0026.jpg</b> chobi-ta ekbar select koro — auto soja hoye puro chobi-tai <b>“I LOVE YOU”</b> ar <b>“MY LOVE”</b> lekha diye 3D-te fute uthbe. Tarpor <b>Save w/ Photo</b> click kore live korle chobi permanent thakbe.
+    </div>
+    <button class="picker-cta" id="btn-picker-cta">&#128247; Select Her Photo</button>
+  </div>
+
+  <div id="quote-box">
+    <div class="quote-bn" id="quote-bn">হাজার ভাষায় একই কথা — আমি তোমাকে ভালোবাসি</div>
+    <div class="quote-en" id="quote-en">“Every petal woven purely in words of love.”</div>
+  </div>
+
+  <div class="hud-bottom">
+    <button class="ctrl-btn active" data-stage="0" id="st-0">Bud</button>
+    <button class="ctrl-btn" data-stage="1" id="st-1">Stem</button>
+    <button class="ctrl-btn" data-stage="2" id="st-2">Bloom</button>
+    <button class="ctrl-btn" data-stage="3" id="st-3">Quote</button>
+    <span class="divider"></span>
+    <button class="ctrl-btn" id="btn-play">Pause</button>
+    <button class="ctrl-btn" id="btn-replay">Replay</button>
+    <button class="ctrl-btn active" id="btn-autocam">Auto-Cam</button>
+    <span class="divider"></span>
+    <button class="btn-next" id="btn-next" title="Switch to next 3D scene">Next &#10140;</button>
+  </div>
+
+  <!-- Three.js r128 with fallback -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    if (typeof THREE === 'undefined') {
+      document.write('<script src="https://unpkg.com/three@0.128.0/build/three.min.js"><\/script>');
+    }
+  </script>
+
+  <script>
+    (function () {
+      'use strict';
+
+      if (typeof THREE === 'undefined') {
+        document.body.innerHTML = '<div style="color:#ffd875;padding:30px;text-align:center;">Internet connection needed to load Three.js.</div>';
+        return;
+      }
+
+      // Permanent photo slot — auto-filled inside the exported index.html when you click "Save w/ Photo"
+      const EMBEDDED_PHOTO = /*__PHOTO_START__*/{ data: "", rot: -90 }/*__PHOTO_END__*/;
+      const IS_LIVE_EXPORT = !!(EMBEDDED_PHOTO && EMBEDDED_PHOTO.data && EMBEDDED_PHOTO.data.length > 50);
+      const DEFAULT_PHOTO_FILENAME = 'IMG-20261213-WA0026.jpg';
+      const STORAGE_KEY_IMG = 'mylove_exact_photo_v2';
+      const STORAGE_KEY_ROT = 'mylove_exact_rot_v2';
+
+      const SAKURA_BOARD_NOTE = 'Ful jhore jabe, somoy bodlabe, kintu tomar proti amar bhalobasha kokhono kombe na.';
+
+      const IS_MOBILE = window.innerWidth < 768;
+
+      // =========================================================
+      // SHARED RENDERER, SCENE, CAMERA
+      // =========================================================
+      const container = document.getElementById('canvas-wrap');
+      const scene = new THREE.Scene();
+
+      const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 180);
+      const renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: true,
+        powerPreference: 'high-performance'
+      });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOBILE ? 1.75 : 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setClearColor(0x000000, 0);
+      container.appendChild(renderer.domElement);
+
+      const toastEl = document.getElementById('toast-msg');
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 3600);
+      }
+
+      function createRng(initialSeed) {
+        let s = initialSeed;
+        return function () {
+          s = (s * 16807) % 2147483647;
+          return (s - 1) / 2147483646;
+        };
+      }
+
+      function hslToRgb(h, s, l) {
+        const c = new THREE.Color();
+        c.setHSL(h, s, l);
+        return c;
+      }
+
+      function aspectZoomFactor() {
+        const aspect = window.innerWidth / Math.max(window.innerHeight, 1);
+        return aspect < 0.85 ? (0.85 / Math.max(aspect, 0.45)) * 0.82 + 0.18 : 1.0;
+      }
+
+      // =========================================================
+      // SCENE 1: CHANDRAMALLIKA (PURE TYPOGRAPHY 3D FLOWER)
+      // =========================================================
+      function buildChandramallikaScene() {
+        const group = new THREE.Group();
+        const rand = createRng(4219);
+
+        const BENGALI = 'আমি তোমাকে ভালোবাসি';
+        const ENGLISH = 'I Love You';
+        const OTHER_PHRASES = [
+          'मैं तुमसे प्यार करता हूँ', 'Je t’aime', 'Te amo', 'Ti amo',
+          '愛してる', '사랑해', 'أحبك', 'Ich liebe dich',
+          'Eu te amo', 'Я тебя люблю', 'Seni seviyorum', 'Σ’ αγαπώ',
+          'நான் உன்னை காதலிக்கிறேன்', 'میں تم سے پیار کرتا ہوں',
+          'Ik hou van jou', 'Jag älskar dig', 'Kocham cię', 'Tôi yêu bạn',
+          'ฉันรักคุณ', 'Mahal kita', 'Aku cinta kamu', '我爱你',
+          'Miluji tě', 'Szeretlek', 'Te iubesc', 'Aloha wau ia ʻoe'
+        ];
+
+        const ATLAS_COLS = 4;
+        const ATLAS_ROWS = 16;
+        const TOTAL_CELLS = ATLAS_COLS * ATLAS_ROWS;
+
+        const atlasPhrases = [];
+        for (let i = 0; i < TOTAL_CELLS; i++) {
+          if (i < 24) atlasPhrases.push({ text: BENGALI, kind: 'bn' });
+          else if (i < 48) atlasPhrases.push({ text: ENGLISH, kind: 'en' });
+          else atlasPhrases.push({ text: OTHER_PHRASES[(i - 48) % OTHER_PHRASES.length], kind: 'other' });
+        }
+
+        const atlasCanvas = document.createElement('canvas');
+        atlasCanvas.width = 2048;
+        atlasCanvas.height = 2048;
+        const ctx = atlasCanvas.getContext('2d');
+
+        function drawAtlas() {
+          ctx.clearRect(0, 0, atlasCanvas.width, atlasCanvas.height);
+          const cellW = atlasCanvas.width / ATLAS_COLS;
+          const cellH = atlasCanvas.height / ATLAS_ROWS;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+
+          for (let i = 0; i < TOTAL_CELLS; i++) {
+            const col = i % ATLAS_COLS;
+            const row = Math.floor(i / ATLAS_COLS);
+            const cx = col * cellW + cellW * 0.5;
+            const cy = row * cellH + cellH * 0.52;
+            const item = atlasPhrases[i];
+
+            if (item.kind === 'bn') {
+              ctx.font = '700 42px "Noto Serif Bengali", "Hind Siliguri", serif';
+            } else if (item.kind === 'en') {
+              ctx.font = (i % 2 === 0)
+                ? 'italic 600 56px "Playfair Display", Georgia, serif'
+                : '600 54px "Playfair Display", Georgia, serif';
+            } else {
+              ctx.font = '600 40px "Inter", "Noto Serif Bengali", sans-serif';
+            }
+
+            const maxW = cellW - 38;
+            const measured = ctx.measureText(item.text).width;
+            ctx.save();
+            ctx.translate(cx, cy);
+            if (measured > maxW) {
+              const s = maxW / measured;
+              ctx.scale(s, s);
+            }
+            ctx.lineJoin = 'round';
+            ctx.lineWidth = 4.5;
+            ctx.strokeStyle = 'rgba(22, 12, 3, 0.52)';
+            ctx.strokeText(item.text, 0, 0);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(item.text, 0, 0);
+            ctx.restore();
+          }
+        }
+
+        drawAtlas();
+        const atlasTexture = new THREE.CanvasTexture(atlasCanvas);
+        atlasTexture.flipY = false;
+        atlasTexture.minFilter = THREE.LinearMipmapLinearFilter;
+        atlasTexture.magFilter = THREE.LinearFilter;
+        atlasTexture.anisotropy = 4;
+        atlasTexture.needsUpdate = true;
+
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(() => {
+            drawAtlas();
+            atlasTexture.needsUpdate = true;
+          });
+        }
+
+        const TOTAL_INSTANCES = IS_MOBILE ? 18500 : 21500;
+        const aTarget = new Float32Array(TOTAL_INSTANCES * 3);
+        const aBudPos = new Float32Array(TOTAL_INSTANCES * 3);
+        const aStreak = new Float32Array(TOTAL_INSTANCES * 3);
+        const aColor  = new Float32Array(TOTAL_INSTANCES * 3);
+        const aMeta   = new Float32Array(TOTAL_INSTANCES * 4);
+
+        function pickCellIndex() {
+          const r = rand();
+          if (r < 0.39) return Math.floor(rand() * 24);
+          if (r < 0.78) return 24 + Math.floor(rand() * 24);
+          return 48 + Math.floor(rand() * 16);
+        }
+
+        let ptr = 0;
+        const FLOWER_Y = 1.65;
+
+        function pushInstance(tx, ty, tz, bx, by, bz, color, scale, order) {
+          if (ptr >= TOTAL_INSTANCES) return;
+          const i3 = ptr * 3;
+          const i4 = ptr * 4;
+          aTarget[i3] = tx; aTarget[i3 + 1] = ty; aTarget[i3 + 2] = tz;
+          aBudPos[i3] = bx; aBudPos[i3 + 1] = by; aBudPos[i3 + 2] = bz;
+
+          const dir = rand() < 0.5 ? -1 : 1;
+          aStreak[i3]     = dir * (6.5 + rand() * 8.5);
+          aStreak[i3 + 1] = (rand() - 0.5) * 1.6;
+          aStreak[i3 + 2] = (rand() - 0.5) * 3.0;
+
+          aColor[i3] = color.r; aColor[i3 + 1] = color.g; aColor[i3 + 2] = color.b;
+          aMeta[i4] = pickCellIndex();
+          aMeta[i4 + 1] = scale;
+          aMeta[i4 + 2] = order;
+          aMeta[i4 + 3] = rand() * Math.PI * 2;
+          ptr++;
+        }
+
+        const GOLDEN_ANGLE = 2.39996323;
+        const NUM_PETALS = 200;
+        const PETAL_TARGET = Math.floor(TOTAL_INSTANCES * 0.76);
+
+        for (let p = 0; p < NUM_PETALS; p++) {
+          const frac = p / (NUM_PETALS - 1);
+          const theta = p * GOLDEN_ANGLE;
+          const cosT = Math.cos(theta), sinT = Math.sin(theta);
+
+          const baseR = 0.08 + Math.sqrt(frac) * 0.85;
+          const petalLen = 0.95 + Math.pow(frac, 0.72) * 2.35;
+          const petalMaxW = 0.24 + frac * 0.20;
+          const openPitch = THREE.MathUtils.lerp(1.22, -0.18, Math.pow(frac, 0.85));
+          const budPitch  = THREE.MathUtils.lerp(1.42, 0.96, frac);
+
+          const count = Math.round((PETAL_TARGET / NUM_PETALS) * (0.65 + frac * 0.72));
+          for (let k = 0; k < count; k++) {
+            if (ptr >= PETAL_TARGET) break;
+            const t = Math.pow(rand(), 0.78);
+            const u = rand() * 2 - 1;
+            const widthEnv = Math.sin(Math.pow(t, 0.78) * Math.PI) * petalMaxW;
+            const across = u * widthEnv;
+            const cupLift = (u * u) * 0.09 * (0.4 + 0.6 * t);
+
+            const arch = Math.sin(t * Math.PI * 0.92) * (0.42 - frac * 0.16);
+            const tipCurl = Math.pow(t, 2.3) * (frac < 0.45 ? 0.46 : -0.22);
+            const rOpen = baseR + Math.cos(openPitch) * (t * petalLen) - (frac < 0.35 ? tipCurl * 0.55 : 0);
+            const yOpen = FLOWER_Y + Math.sin(openPitch) * (t * petalLen) + arch + tipCurl + cupLift - frac * 0.55;
+
+            const tx = cosT * rOpen - sinT * across;
+            const tz = sinT * rOpen + cosT * across;
+
+            const budLen = petalLen * 0.58;
+            const rBud = baseR * 0.55 + Math.cos(budPitch) * (t * budLen) * 0.52 + Math.sin(t * Math.PI) * 0.22;
+            const yBud = FLOWER_Y + Math.sin(budPitch) * (t * budLen) + cupLift * 0.5 - 0.12;
+
+            const bx = cosT * rBud - sinT * (across * 0.55);
+            const bz = sinT * rBud + cosT * (across * 0.55);
+
+            const hue = THREE.MathUtils.lerp(0.085, 0.132, Math.min(1, frac * 0.75 + t * 0.35)) + (rand() - 0.5) * 0.01;
+            const sat = THREE.MathUtils.lerp(0.95, 0.88, t * 0.65);
+            const light = THREE.MathUtils.lerp(0.48, 0.74, Math.min(1, t * 0.68 + frac * 0.32)) + (rand() - 0.5) * 0.04;
+            const col = hslToRgb(hue, sat, light);
+
+            pushInstance(tx, yOpen, tz, bx, yBud, bz, col, 0.064 + rand() * 0.028 + frac * 0.012, 0.03 + frac * 0.48 + t * 0.08);
+          }
+        }
+
+        // Calyx bracts
+        for (let b = 0; b < 22; b++) {
+          const ang = (b / 22) * Math.PI * 2 + (b % 2) * 0.14;
+          const cosA = Math.cos(ang), sinA = Math.sin(ang);
+          for (let k = 0; k < 36; k++) {
+            const t = rand();
+            const u = (rand() * 2 - 1) * (1 - t * 0.65) * 0.16;
+            const r = 0.22 + t * 0.92;
+            const y = FLOWER_Y - 0.68 - Math.sin(t * 1.2) * 0.12 + t * 0.22;
+            const tx = cosA * r - sinA * u;
+            const tz = sinA * r + cosA * u;
+            const col = hslToRgb(0.32 + (rand() - 0.5) * 0.03, 0.54, 0.40 + t * 0.14);
+            pushInstance(tx, y, tz, tx * 0.7, y, tz * 0.7, col, 0.056 + rand() * 0.016, 0.26 + t * 0.08);
+          }
+        }
+
+        // Stem
+        function stemCenter(s) {
+          return {
+            x: Math.sin(s * Math.PI * 0.95) * 0.34,
+            y: FLOWER_Y - 0.65 - s * 5.6,
+            z: Math.cos(s * Math.PI * 0.85) * 0.16 - 0.16
+          };
+        }
+
+        for (let k = 0; k < 1500; k++) {
+          const s = rand();
+          const c = stemCenter(s);
+          const ang = rand() * Math.PI * 2;
+          const rad = (0.14 + s * 0.04) * (0.65 + rand() * 0.35);
+          const tx = c.x + Math.cos(ang) * rad;
+          const tz = c.z + Math.sin(ang) * rad;
+          const shade = 0.36 + (Math.cos(ang - 0.8) * 0.5 + 0.5) * 0.16;
+          const col = hslToRgb(0.335 + (rand() - 0.5) * 0.025, 0.55, shade);
+          pushInstance(tx, c.y, tz, tx, c.y, tz, col, 0.052 + rand() * 0.014, 0.28 + s * 0.22);
+        }
+
+        // 3 Lobed leaves
+        const LEAVES = [
+          { s: 0.34, yaw: 0.55,  tilt: 0.32, size: 1.55 },
+          { s: 0.56, yaw: 2.75,  tilt: 0.26, size: 1.70 },
+          { s: 0.76, yaw: -1.15, tilt: 0.22, size: 1.45 }
+        ];
+        const perLeaf = Math.floor((TOTAL_INSTANCES - ptr) / LEAVES.length);
+        LEAVES.forEach((leaf, li) => {
+          const anchor = stemCenter(leaf.s);
+          const cosY = Math.cos(leaf.yaw), sinY = Math.sin(leaf.yaw);
+          let placed = 0, guard = 0;
+          while (placed < perLeaf && guard < perLeaf * 5) {
+            guard++;
+            const u = rand();
+            const v = rand() * 2 - 1;
+            const maxW = Math.sin(Math.pow(u, 0.7) * Math.PI) * 0.56 * (0.68 + 0.32 * Math.cos((u * 3.1 - 0.45) * Math.PI * 2));
+            if (Math.abs(v) > maxW) continue;
+            const lx = (0.28 + u * 1.45) * leaf.size;
+            const lz = v * 0.95 * leaf.size;
+            const ly = Math.sin(u * Math.PI * 0.85) * 0.36 * leaf.size - u * leaf.tilt * leaf.size - Math.abs(v) * 0.14;
+            const tx = anchor.x + cosY * lx - sinY * lz;
+            const ty = anchor.y + ly;
+            const tz = anchor.z + sinY * lx + cosY * lz;
+            const veinGlow = Math.exp(-Math.abs(v) * 9.0) * 0.10;
+            const col = hslToRgb(0.325 + (rand() - 0.5) * 0.025, 0.56, 0.38 + u * 0.16 + veinGlow);
+            pushInstance(tx, ty, tz, tx, ty, tz, col, 0.056 + rand() * 0.018, 0.34 + li * 0.06 + u * 0.14);
+            placed++;
+          }
+        });
+
+        const basePlane = new THREE.PlaneGeometry(1, 1);
+        const instGeo = new THREE.InstancedBufferGeometry();
+        instGeo.index = basePlane.index;
+        instGeo.attributes.position = basePlane.attributes.position;
+        instGeo.attributes.uv = basePlane.attributes.uv;
+        instGeo.instanceCount = ptr;
+        instGeo.setAttribute('aTarget', new THREE.InstancedBufferAttribute(aTarget.subarray(0, ptr * 3), 3));
+        instGeo.setAttribute('aBudPos', new THREE.InstancedBufferAttribute(aBudPos.subarray(0, ptr * 3), 3));
+        instGeo.setAttribute('aStreak', new THREE.InstancedBufferAttribute(aStreak.subarray(0, ptr * 3), 3));
+        instGeo.setAttribute('aColor',  new THREE.InstancedBufferAttribute(aColor.subarray(0, ptr * 3), 3));
+        instGeo.setAttribute('aMeta',   new THREE.InstancedBufferAttribute(aMeta.subarray(0, ptr * 4), 4));
+
+        const uniforms = {
+          uAtlas:    { value: atlasTexture },
+          uCols:     { value: ATLAS_COLS },
+          uRows:     { value: ATLAS_ROWS },
+          uTime:     { value: 0 },
+          uAssemble: { value: 0 },
+          uBloom:    { value: 0 },
+          uAspect:   { value: 3.85 }
+        };
+
+        const mat = new THREE.ShaderMaterial({
+          uniforms,
+          vertexShader: `
+            attribute vec3 aTarget;
+            attribute vec3 aBudPos;
+            attribute vec3 aStreak;
+            attribute vec3 aColor;
+            attribute vec4 aMeta;
+            uniform float uCols;
+            uniform float uRows;
+            uniform float uTime;
+            uniform float uAssemble;
+            uniform float uBloom;
+            uniform float uAspect;
+            varying vec2 vUv;
+            varying vec3 vColor;
+            varying float vAlpha;
+            varying float vGlow;
+
+            float easeOutCubic(float t) {
+              return 1.0 - pow(1.0 - clamp(t, 0.0, 1.0), 3.0);
+            }
+
+            void main() {
+              float cellIdx = floor(aMeta.x + 0.5);
+              float scale   = aMeta.y;
+              float order   = aMeta.z;
+              float phase   = aMeta.w;
+
+              float localAssemble = smoothstep(order * 0.65, order * 0.65 + 0.35, uAssemble);
+              float arrive = easeOutCubic(localAssemble);
+
+              float localBloom = smoothstep(order * 0.35, order * 0.35 + 0.65, uBloom);
+              float bloomT = easeOutCubic(localBloom);
+
+              vec3 flowerPos = mix(aBudPos, aTarget, bloomT);
+              float swayAmt = clamp((flowerPos.y + 4.8) * 0.022, 0.0, 0.14);
+              flowerPos.x += sin(uTime * 1.15 + phase + flowerPos.y * 0.5) * swayAmt;
+              flowerPos.z += cos(uTime * 0.95 + phase * 1.3) * swayAmt * 0.7;
+
+              vec3 worldPos = flowerPos + aStreak * (1.0 - arrive);
+              vec4 mvCenter = modelViewMatrix * vec4(worldPos, 1.0);
+              float stretchX = 1.0 + (1.0 - arrive) * 2.4;
+              float quadH = scale * (0.55 + 0.45 * arrive);
+              float quadW = quadH * uAspect * stretchX;
+
+              mvCenter.x += position.x * quadW;
+              mvCenter.y += position.y * quadH;
+              gl_Position = projectionMatrix * mvCenter;
+
+              float col = mod(cellIdx, uCols);
+              float row = floor(cellIdx / uCols);
+              float localU = position.x + 0.5;
+              float localV = 0.5 - position.y;
+              vUv = vec2(
+                (col + mix(0.015, 0.985, localU)) / uCols,
+                (row + mix(0.045, 0.955, localV)) / uRows
+              );
+
+              vColor = aColor;
+              vAlpha = smoothstep(0.0, 0.25, localAssemble);
+              vGlow = 1.06 + 0.12 * sin(uTime * 1.8 + phase);
+            }
+          `,
+          fragmentShader: `
+            precision highp float;
+            uniform sampler2D uAtlas;
+            varying vec2 vUv;
+            varying vec3 vColor;
+            varying float vAlpha;
+            varying float vGlow;
+            void main() {
+              vec4 tex = texture2D(uAtlas, vUv);
+              float alpha = tex.a * vAlpha;
+              if (alpha < 0.16) discard;
+              gl_FragColor = vec4(tex.rgb * vColor * vGlow, alpha);
+            }
+          `,
+          transparent: true,
+          depthTest: true,
+          depthWrite: true,
+          side: THREE.DoubleSide
+        });
+
+        const mesh = new THREE.Mesh(instGeo, mat);
+        mesh.frustumCulled = false;
+        group.add(mesh);
+
+        return {
+          group,
+          duration: 24.0,
+          stages: ['Bud', 'Stem', 'Bloom', 'Quote'],
+          stageStarts: [0.05, 0.30, 0.56, 0.84],
+          title: 'Chandramallika',
+          subtitle: 'Pure Typography 3D Flower \u2022 Bengali & English',
+          quoteBn: 'হাজার ভাষায় একই কথা — আমি তোমাকে ভালোবাসি',
+          quoteEn: '“Every petal woven purely in words of love.”',
+          themeClass: '',
+          showPortraitTools: false,
+          showSakuraTools: false,
+          defaultCam() {
+            const zf = aspectZoomFactor();
+            return { theta: 0.35, phi: 1.18, radius: 10.6 * zf, targetY: 0.15 };
+          },
+          update(dt, p, camState, autoCam) {
+            uniforms.uTime.value += dt;
+            uniforms.uAssemble.value = THREE.MathUtils.clamp(p / 0.48, 0, 1);
+            uniforms.uBloom.value = THREE.MathUtils.clamp((p - 0.40) / 0.36, 0, 1);
+
+            const zf = aspectZoomFactor();
+            if (autoCam) {
+              camState.goalTheta += dt * 0.24;
+              if (p < 0.28) {
+                camState.goalRadius = 7.4 * zf;
+                camState.goalPhi = 1.05;
+                camState.goalTargetY = 1.45;
+              } else if (p < 0.52) {
+                camState.goalRadius = 11.4 * zf;
+                camState.goalPhi = 1.32;
+                camState.goalTargetY = -0.35;
+              } else if (p < 0.80) {
+                camState.goalRadius = 8.8 * zf;
+                camState.goalPhi = 0.96;
+                camState.goalTargetY = 1.15;
+              } else {
+                camState.goalRadius = 11.2 * zf;
+                camState.goalPhi = 1.15;
+                camState.goalTargetY = 0.25;
+              }
+            }
+
+            let stageIdx = 0;
+            if (p >= 0.80) stageIdx = 3;
+            else if (p >= 0.50) stageIdx = 2;
+            else if (p >= 0.25) stageIdx = 1;
+            return { stageIdx, showQuote: p >= 0.80 };
+          }
+        };
+      }
+
+      // =========================================================
+      // SCENE 2: PHOTOREALISTIC CODE SAKURA + JAPANESE HANGING BOARD
+      // =========================================================
+      function buildSakuraScene() {
+        const group = new THREE.Group();
+        const rand = createRng(73109);
+        const GROUND_Y = -2.45;
+
+        const sakuraUniforms = {
+          uTime:    { value: 0 },
+          uGrow:    { value: 0 },
+          uWood:    { value: 0 },
+          uBlossom: { value: 0 },
+          uPetals:  { value: 0 }
+        };
+
+        const positions = [], normals = [], orders = [], gridUVs = [], heights = [], indices = [];
+        const twigPos = [], twigOrder = [], twigTip = [];
+        const blossomAnchors = [];
+        let vertOffset = 0;
+
+        function addGnarledTube(p0, p1, r0, r1, o0, o1, radialSegs, lenSegs, gnarlAmt) {
+          const dir = new THREE.Vector3().subVectors(p1, p0);
+          const len = dir.length();
+          if (len < 0.002) return;
+          dir.normalize();
+
+          const up = Math.abs(dir.y) < 0.92 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0);
+          const right = new THREE.Vector3().crossVectors(dir, up).normalize();
+          const fwd = new THREE.Vector3().crossVectors(right, dir).normalize();
+
+          const bowA = (rand() - 0.5) * len * gnarlAmt;
+          const bowB = (rand() - 0.5) * len * gnarlAmt;
+          const twistPhase = rand() * Math.PI * 2;
+          const startVert = vertOffset;
+
+          for (let j = 0; j <= lenSegs; j++) {
+            const t = j / lenSegs;
+            const rBase = THREE.MathUtils.lerp(r0, r1, Math.pow(t, 0.85));
+            const ord = THREE.MathUtils.lerp(o0, o1, t);
+
+            const center = new THREE.Vector3().lerpVectors(p0, p1, t);
+            const bend = Math.sin(t * Math.PI);
+            center.addScaledVector(right, bend * bowA);
+            center.addScaledVector(fwd, bend * bowB);
+
+            for (let i = 0; i <= radialSegs; i++) {
+              const u = i / radialSegs;
+              const ang = u * Math.PI * 2;
+              const cosA = Math.cos(ang), sinA = Math.sin(ang);
+              const ridge = 1.0 + 0.075 * Math.sin(ang * 5.0 + t * 4.2 + twistPhase) + 0.045 * Math.cos(ang * 9.0 - t * 6.5);
+              const r = rBase * ridge;
+
+              const n = new THREE.Vector3().addScaledVector(right, cosA).addScaledVector(fwd, sinA).normalize();
+              positions.push(center.x + n.x * r, center.y + n.y * r, center.z + n.z * r);
+              normals.push(n.x, n.y, n.z);
+              orders.push(ord);
+              gridUVs.push(u, t);
+              heights.push((center.y + n.y * r - GROUND_Y) / 5.8);
+              vertOffset++;
+            }
+          }
+
+          const stride = radialSegs + 1;
+          for (let j = 0; j < lenSegs; j++) {
+            for (let i = 0; i < radialSegs; i++) {
+              const a = startVert + j * stride + i;
+              const b = a + 1, c = a + stride, d = c + 1;
+              indices.push(a, c, b, b, c, d);
+            }
+          }
+        }
+
+        function addFineTwigSpray(origin, baseDir, baseOrder, count) {
+          for (let k = 0; k < count; k++) {
+            const d = baseDir.clone();
+            d.x += (rand() - 0.5) * 1.15;
+            d.y += (rand() - 0.35) * 0.72;
+            d.z += (rand() - 0.5) * 1.15;
+            d.normalize();
+            const mid = origin.clone().addScaledVector(d, 0.28 + rand() * 0.42);
+            twigPos.push(origin.x, origin.y, origin.z, mid.x, mid.y, mid.z);
+            twigOrder.push(baseOrder, Math.min(1.0, baseOrder + 0.06));
+            twigTip.push(0.15, 0.65);
+
+            for (let f = 0; f < 2; f++) {
+              const sd = d.clone();
+              sd.x += (rand() - 0.5) * 0.95;
+              sd.y += (rand() - 0.28) * 0.65;
+              sd.z += (rand() - 0.5) * 0.95;
+              sd.normalize();
+              const tip = mid.clone().addScaledVector(sd, 0.18 + rand() * 0.30);
+              twigPos.push(mid.x, mid.y, mid.z, tip.x, tip.y, tip.z);
+              twigOrder.push(Math.min(1.0, baseOrder + 0.05), Math.min(1.0, baseOrder + 0.11));
+              twigTip.push(0.65, 1.0);
+              blossomAnchors.push({ pos: tip, order: Math.min(1.0, baseOrder + 0.08), spread: 0.34 + rand() * 0.24 });
+            }
+          }
+        }
+
+        // Root flares
+        for (let r = 0; r < 6; r++) {
+          const ang = (r / 6) * Math.PI * 2 + (rand() - 0.5) * 0.4;
+          const rs = new THREE.Vector3(Math.cos(ang) * 0.14, GROUND_Y + 0.46, Math.sin(ang) * 0.14);
+          const rm = new THREE.Vector3(Math.cos(ang) * 0.58, GROUND_Y + 0.14, Math.sin(ang) * 0.58);
+          const re = new THREE.Vector3(Math.cos(ang + 0.2) * 1.05, GROUND_Y - 0.06, Math.sin(ang + 0.2) * 1.05);
+          addGnarledTube(rs, rm, 0.17, 0.10, 0.0, 0.06, 7, 3, 0.14);
+          addGnarledTube(rm, re, 0.10, 0.03, 0.04, 0.10, 6, 3, 0.16);
+        }
+
+        const pT0 = new THREE.Vector3(0.0, GROUND_Y - 0.05, 0.0);
+        const pT1 = new THREE.Vector3(0.18, GROUND_Y + 0.92, 0.08);
+        const pT2 = new THREE.Vector3(0.28, GROUND_Y + 1.82, 0.02);
+        const pT3 = new THREE.Vector3(0.12, GROUND_Y + 2.48, -0.06);
+        addGnarledTube(pT0, pT1, 0.43, 0.34, 0.00, 0.10, 14, 6, 0.08);
+        addGnarledTube(pT1, pT2, 0.34, 0.28, 0.10, 0.20, 12, 6, 0.10);
+        addGnarledTube(pT2, pT3, 0.28, 0.23, 0.20, 0.28, 12, 5, 0.10);
+
+        // Dedicated graceful right-front lower cherry branch for the Japanese Wooden Ema Board
+        const bEmaMid = new THREE.Vector3(1.12, GROUND_Y + 1.98, 0.46);
+        const bEmaEnd = new THREE.Vector3(2.12, GROUND_Y + 2.22, 0.88);
+        const bEmaTip = new THREE.Vector3(2.58, GROUND_Y + 2.46, 1.06);
+        addGnarledTube(pT2, bEmaMid, 0.15, 0.11, 0.22, 0.34, 9, 4, 0.06);
+        addGnarledTube(bEmaMid, bEmaEnd, 0.11, 0.075, 0.34, 0.46, 8, 4, 0.05);
+        addGnarledTube(bEmaEnd, bEmaTip, 0.075, 0.032, 0.46, 0.58, 6, 3, 0.08);
+        addFineTwigSpray(bEmaTip, new THREE.Vector3(0.7, 0.5, 0.4).normalize(), 0.58, 5);
+
+        const EMA_TIE_POS = new THREE.Vector3().lerpVectors(bEmaMid, bEmaEnd, 0.62); // (1.74, -0.32, 0.72)
+
+        const MAX_DEPTH = 4;
+        function growSakuraBranch(start, dir, length, radius, depth, orderStart) {
+          const orderEnd = Math.min(0.92, orderStart + (0.86 - orderStart) / (MAX_DEPTH - depth + 1.35));
+          const end = start.clone().addScaledVector(dir, length);
+          const nextR = radius * (depth === 0 ? 0.68 : 0.64);
+          addGnarledTube(start, end, radius, nextR, orderStart, orderEnd, depth <= 1 ? 9 : (depth === 2 ? 7 : 5), depth <= 1 ? 5 : 3, 0.16);
+
+          if (depth >= 2) {
+            addFineTwigSpray(end, dir, orderEnd, depth === 2 ? 3 : (depth === 3 ? 6 : 9));
+            blossomAnchors.push({ pos: start.clone().lerp(end, 0.65), order: THREE.MathUtils.lerp(orderStart, orderEnd, 0.65), spread: 0.42 });
+          }
+          if (depth >= MAX_DEPTH) return;
+
+          const children = depth <= 1 ? 3 : (depth === 2 ? (rand() < 0.65 ? 3 : 2) : 2);
+          const baseAz = rand() * Math.PI * 2;
+          for (let c = 0; c < children; c++) {
+            const az = baseAz + (c / children) * Math.PI * 2 + (rand() - 0.5) * 0.72;
+            const tilt = depth === 0 ? (0.58 + rand() * 0.28) : (0.45 + rand() * 0.36);
+            const upRef = Math.abs(dir.y) < 0.9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0);
+            const t1 = new THREE.Vector3().crossVectors(dir, upRef).normalize();
+            const t2 = new THREE.Vector3().crossVectors(dir, t1).normalize();
+            const childDir = dir.clone()
+              .multiplyScalar(Math.cos(tilt))
+              .addScaledVector(t1, Math.sin(tilt) * Math.cos(az))
+              .addScaledVector(t2, Math.sin(tilt) * Math.sin(az));
+            childDir.y = childDir.y * 0.78 + (depth < 2 ? 0.20 : 0.06);
+            childDir.normalize();
+            const childStart = start.clone().lerp(end, depth === 0 ? (0.78 + rand() * 0.22) : (0.85 + rand() * 0.15));
+            growSakuraBranch(childStart, childDir, length * (0.72 + rand() * 0.16), nextR * 0.90, depth + 1, orderEnd * 0.95);
+          }
+        }
+
+        [
+          { start: pT2, dir: new THREE.Vector3(-0.76, 0.58,  0.30).normalize(), len: 1.55, r: 0.17 },
+          { start: pT2, dir: new THREE.Vector3( 0.74, 0.62, -0.26).normalize(), len: 1.50, r: 0.16 },
+          { start: pT3, dir: new THREE.Vector3( 0.26, 0.80,  0.54).normalize(), len: 1.48, r: 0.16 },
+          { start: pT3, dir: new THREE.Vector3(-0.34, 0.82, -0.46).normalize(), len: 1.44, r: 0.15 },
+          { start: pT3, dir: new THREE.Vector3( 0.05, 0.96,  0.04).normalize(), len: 1.32, r: 0.14 }
+        ].forEach((b) => growSakuraBranch(b.start, b.dir, b.len, b.r, 0, 0.26));
+
+        const treeGeo = new THREE.BufferGeometry();
+        treeGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+        treeGeo.setAttribute('normal',   new THREE.Float32BufferAttribute(normals, 3));
+        treeGeo.setAttribute('aOrder',   new THREE.Float32BufferAttribute(orders, 1));
+        treeGeo.setAttribute('aGridUV',  new THREE.Float32BufferAttribute(gridUVs, 2));
+        treeGeo.setAttribute('aHeight',  new THREE.Float32BufferAttribute(heights, 1));
+        treeGeo.setIndex(indices);
+
+        const treeMat = new THREE.ShaderMaterial({
+          uniforms: sakuraUniforms,
+          vertexShader: `
+            attribute float aOrder; attribute vec2 aGridUV; attribute float aHeight;
+            uniform float uTime;
+            varying float vOrder; varying vec2 vGridUV; varying float vHeight;
+            varying vec3 vNormal; varying vec3 vViewPos; varying vec3 vWorldPos;
+            void main() {
+              vec3 pos = position;
+              float sway = max(0.0, aHeight) * 0.085;
+              pos.x += sin(uTime * 1.05 + pos.y * 0.55) * sway;
+              pos.z += cos(uTime * 0.85 + pos.x * 0.45) * sway * 0.65;
+              vOrder = aOrder; vGridUV = aGridUV; vHeight = aHeight;
+              vNormal = normalize(normalMatrix * normal);
+              vec4 wp = modelMatrix * vec4(pos, 1.0);
+              vWorldPos = wp.xyz;
+              vec4 mv = viewMatrix * wp;
+              vViewPos = -mv.xyz;
+              gl_Position = projectionMatrix * mv;
+            }
+          `,
+          fragmentShader: `
+            precision highp float;
+            uniform float uTime; uniform float uGrow; uniform float uWood; uniform float uBlossom;
+            varying float vOrder; varying vec2 vGridUV; varying float vHeight;
+            varying vec3 vNormal; varying vec3 vViewPos; varying vec3 vWorldPos;
+
+            float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+            float vnoise(vec2 p) {
+              vec2 i = floor(p), f = fract(p);
+              f = f * f * (3.0 - 2.0 * f);
+              return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+                         mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+            }
+
+            void main() {
+              if (vOrder > uGrow) discard;
+              vec3 N = normalize(vNormal);
+              vec3 V = normalize(vViewPos);
+              float fresnel = pow(1.0 - max(dot(N, V), 0.0), 2.4);
+
+              float woodMix = smoothstep(vHeight - 0.14, vHeight + 0.14, uWood * 1.25 - 0.05);
+              float transRing = exp(-pow((vHeight - (uWood * 1.25 - 0.05)) * 11.0, 2.0)) * sin(uWood * 3.14159);
+
+              float gx = abs(fract(vGridUV.x * 8.0) - 0.5);
+              float gy = abs(fract(vGridUV.y * 6.0) - 0.5);
+              float wire = max(1.0 - smoothstep(0.015, 0.085, gx), 1.0 - smoothstep(0.015, 0.095, gy));
+              float scan = 0.5 + 0.5 * sin(vWorldPos.y * 16.0 - uTime * 5.0);
+              float tipPulse = smoothstep(uGrow - 0.09, uGrow, vOrder);
+
+              vec3 skelCol = mix(vec3(0.01, 0.10, 0.06), vec3(0.18, 0.96, 0.54), wire * 0.78 + fresnel * 0.65);
+              skelCol += vec3(0.45, 1.0, 0.76) * (tipPulse * 1.25 + scan * wire * 0.25);
+
+              vec2 barkUV = vec2(vGridUV.x * 14.0, vWorldPos.y * 4.5);
+              float grain = vnoise(barkUV * vec2(1.0, 3.2)) * 0.6 + vnoise(barkUV * vec2(3.5, 1.2)) * 0.4;
+              float lenticel = smoothstep(0.74, 0.86, vnoise(vec2(vGridUV.x * 6.0, vWorldPos.y * 28.0)));
+
+              float diff = max(dot(N, normalize(vec3(0.35, 0.88, 0.42))), 0.0);
+              float backRim = pow(max(dot(N, normalize(vec3(-0.4, 0.7, -0.5))), 0.0), 2.0);
+
+              vec3 woodCol = mix(vec3(0.065, 0.044, 0.038), vec3(0.185, 0.125, 0.102), grain * 0.65 + diff * 0.55);
+              woodCol = mix(woodCol, vec3(0.32, 0.24, 0.21), lenticel * 0.35 * (0.3 + diff));
+              woodCol += vec3(0.24, 0.21, 0.23) * fresnel * (0.45 + 0.35 * backRim);
+              woodCol += vec3(0.55, 0.22, 0.34) * smoothstep(0.18, 0.92, vHeight) * uBlossom * (0.32 + diff * 0.55 + fresnel * 0.45);
+
+              vec3 finalCol = mix(skelCol, woodCol, woodMix) + vec3(0.42, 1.0, 0.72) * transRing * 1.15;
+              float alpha = mix(clamp(0.45 + wire * 0.55 + fresnel * 0.45 + tipPulse * 0.4, 0.0, 1.0), 1.0, woodMix);
+              gl_FragColor = vec4(finalCol, alpha);
+            }
+          `,
+          transparent: true,
+          side: THREE.DoubleSide
+        });
+        group.add(new THREE.Mesh(treeGeo, treeMat));
+
+        // ---------------------------------------------------------
+        // JAPANESE WOODEN EMA BOARD HANGING FROM THE SAKURA BRANCH
+        // ---------------------------------------------------------
+        const emaCanvas = document.createElement('canvas');
+        emaCanvas.width = 1024;
+        emaCanvas.height = 704;
+        const eCtx = emaCanvas.getContext('2d');
+
+        function drawEmaBoardCanvas() {
+          const W = emaCanvas.width;
+          const H = emaCanvas.height;
+          eCtx.clearRect(0, 0, W, H);
+
+          // Pentagonal Japanese Ema Plaque Silhouette
+          function traceEma(inset) {
+            const p = inset || 0;
+            const peakY = 18 + p;
+            const eaveY = 132 + p * 0.85;
+            eCtx.beginPath();
+            eCtx.moveTo(W * 0.5, peakY);
+            eCtx.lineTo(W - 18 - p, eaveY);
+            eCtx.lineTo(W - 18 - p, H - 18 - p);
+            eCtx.lineTo(18 + p, H - 18 - p);
+            eCtx.lineTo(18 + p, eaveY);
+            eCtx.closePath();
+          }
+
+          eCtx.save();
+          traceEma(0);
+          eCtx.clip();
+
+          // Warm Hinoki Cedar Wood Base Gradient
+          const woodGrad = eCtx.createLinearGradient(0, 0, 0, H);
+          woodGrad.addColorStop(0.0, '#f3d8ae');
+          woodGrad.addColorStop(0.5, '#dfb37c');
+          woodGrad.addColorStop(1.0, '#c69258');
+          eCtx.fillStyle = woodGrad;
+          eCtx.fillRect(0, 0, W, H);
+
+          // Fine Natural Horizontal Wood Grain
+          const rWood = createRng(8842);
+          for (let y = 0; y < H; y += 4) {
+            eCtx.strokeStyle = `rgba(110, 62, 24, ${0.04 + rWood() * 0.08})`;
+            eCtx.lineWidth = 1 + rWood() * 2;
+            eCtx.beginPath();
+            eCtx.moveTo(0, y);
+            eCtx.bezierCurveTo(W * 0.33, y + (rWood() - 0.5) * 8, W * 0.66, y + (rWood() - 0.5) * 8, W, y);
+            eCtx.stroke();
+          }
+
+          // Subtle Soft Warm Lantern Vignette on Wood
+          const vig = eCtx.createRadialGradient(W * 0.5, H * 0.54, 80, W * 0.5, H * 0.54, W * 0.58);
+          vig.addColorStop(0, 'rgba(255, 246, 224, 0.28)');
+          vig.addColorStop(1, 'rgba(84, 42, 16, 0.34)');
+          eCtx.fillStyle = vig;
+          eCtx.fillRect(0, 0, W, H);
+
+          // Decorative Sakura Blossoms Painted in Corners
+          function drawPaintedBlossom(cx, cy, r) {
+            eCtx.save();
+            eCtx.translate(cx, cy);
+            for (let i = 0; i < 5; i++) {
+              eCtx.rotate((Math.PI * 2) / 5);
+              eCtx.beginPath();
+              eCtx.moveTo(0, -r * 0.12);
+              eCtx.bezierCurveTo(-r * 0.42, -r * 0.45, -r * 0.38, -r * 0.96, -r * 0.08, -r);
+              eCtx.lineTo(0, -r * 0.82);
+              eCtx.lineTo(r * 0.08, -r);
+              eCtx.bezierCurveTo(r * 0.38, -r * 0.96, r * 0.42, -r * 0.45, 0, -r * 0.12);
+              eCtx.closePath();
+              eCtx.fillStyle = 'rgba(235, 118, 152, 0.55)';
+              eCtx.fill();
+            }
+            eCtx.fillStyle = 'rgba(180, 52, 86, 0.7)';
+            eCtx.beginPath();
+            eCtx.arc(0, 0, r * 0.16, 0, Math.PI * 2);
+            eCtx.fill();
+            eCtx.restore();
+          }
+          drawPaintedBlossom(122, 226, 42);
+          drawPaintedBlossom(174, 186, 24);
+          drawPaintedBlossom(W - 122, 226, 36);
+
+          // Dark Lacquered Japanese Roof Cap & Inner Border
+          eCtx.restore();
+          eCtx.save();
+          traceEma(0);
+          eCtx.strokeStyle = '#4a2410';
+          eCtx.lineWidth = 22;
+          eCtx.lineJoin = 'round';
+          eCtx.stroke();
+
+          traceEma(22);
+          eCtx.strokeStyle = 'rgba(128, 42, 46, 0.65)';
+          eCtx.lineWidth = 4;
+          eCtx.stroke();
+
+          // Rope Hole at Top Peak
+          eCtx.fillStyle = '#251008';
+          eCtx.beginPath();
+          eCtx.arc(W * 0.5, 92, 18, 0, Math.PI * 2);
+          eCtx.fill();
+          eCtx.strokeStyle = '#b91c1c';
+          eCtx.lineWidth = 5;
+          eCtx.stroke();
+
+          // Subtle Header Line
+          eCtx.fillStyle = '#8b2635';
+          eCtx.font = '700 26px "Inter", sans-serif';
+          eCtx.textAlign = 'center';
+          eCtx.textBaseline = 'middle';
+          eCtx.fillText('FOR MY LOVE', W * 0.5, 178);
+
+          // Word-wrapped Handwritten Style Romantic Note
+          eCtx.fillStyle = '#241008';
+          eCtx.font = 'italic 600 50px "Playfair Display", Georgia, serif';
+          const words = ('“' + SAKURA_BOARD_NOTE + '”').split(' ');
+          const lines = [];
+          let curr = '';
+          const maxLineW = W - 180;
+          words.forEach((w) => {
+            const test = curr ? curr + ' ' + w : w;
+            if (eCtx.measureText(test).width > maxLineW && curr) {
+              lines.push(curr);
+              curr = w;
+            } else {
+              curr = test;
+            }
+          });
+          if (curr) lines.push(curr);
+
+          const lineH = 72;
+          const startY = 398 - ((lines.length - 1) * lineH) * 0.5;
+          lines.forEach((ln, idx) => {
+            eCtx.fillText(ln, W * 0.5, startY + idx * lineH);
+          });
+
+          // Traditional Japanese Red Hanko Stamp ("愛" = Love) in bottom-right
+          const sx = W - 126, sy = H - 118;
+          eCtx.strokeStyle = '#b91c1c';
+          eCtx.lineWidth = 5;
+          eCtx.strokeRect(sx, sy, 58, 58);
+          eCtx.fillStyle = 'rgba(185, 28, 28, 0.12)';
+          eCtx.fillRect(sx, sy, 58, 58);
+          eCtx.fillStyle = '#b91c1c';
+          eCtx.font = '700 34px serif';
+          eCtx.fillText('愛', sx + 29, sy + 32);
+
+          eCtx.restore();
+        }
+
+        drawEmaBoardCanvas();
+
+        const emaTex = new THREE.CanvasTexture(emaCanvas);
+        emaTex.minFilter = THREE.LinearMipmapLinearFilter;
+        emaTex.magFilter = THREE.LinearFilter;
+        emaTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+        emaTex.needsUpdate = true;
+
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(() => {
+            drawEmaBoardCanvas();
+            emaTex.needsUpdate = true;
+          });
+        }
+
+        // Pivot Group Hanging Directly From The Sakura Branch
+        const emaPivot = new THREE.Group();
+        emaPivot.position.copy(EMA_TIE_POS);
+        group.add(emaPivot);
+
+        const emaUniforms = {
+          uMap:     { value: emaTex },
+          uWood:    sakuraUniforms.uWood,
+          uBlossom: sakuraUniforms.uBlossom,
+          uTime:    sakuraUniforms.uTime
+        };
+
+        // Red Kumihimo Silk Cord & Tassel Material
+        const cordMat = new THREE.ShaderMaterial({
+          uniforms: emaUniforms,
+          vertexShader: `void main(){ gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+          fragmentShader: `
+            precision highp float;
+            uniform float uWood;
+            void main() {
+              float vis = smoothstep(0.18, 0.72, uWood);
+              if (vis < 0.02) discard;
+              gl_FragColor = vec4(0.84, 0.14, 0.22, vis);
+            }
+          `,
+          transparent: true
+        });
+
+        // Knot wrapped around branch
+        const branchKnot = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.024, 8, 20), cordMat);
+        branchKnot.rotation.y = Math.PI * 0.32;
+        emaPivot.add(branchKnot);
+
+        // Vertical Crimson Silk Cord down to the Board Hole
+        const cordLen = 0.56;
+        const cordMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, cordLen, 8), cordMat);
+        cordMesh.position.y = -cordLen * 0.5;
+        emaPivot.add(cordMesh);
+
+        // Decorative Bow Knot right above Board
+        const bowKnot = new THREE.Mesh(new THREE.SphereGeometry(0.042, 10, 10), cordMat);
+        bowKnot.position.y = -cordLen + 0.03;
+        emaPivot.add(bowKnot);
+
+        // Two delicate red Japanese tassels dangling from the top knot
+        [-0.08, 0.08].forEach((tx) => {
+          const tassel = new THREE.Mesh(new THREE.ConeGeometry(0.024, 0.16, 8), cordMat);
+          tassel.position.set(tx, -cordLen - 0.04, 0.035);
+          tassel.rotation.z = tx > 0 ? 0.32 : -0.32;
+          emaPivot.add(tassel);
+        });
+
+        // 3D Wooden Plaque Backing Slab (Pentagonal Japanese Ema Shape)
+        const BW = 1.96;
+        const BH = 1.35;
+        const emaShape = new THREE.Shape();
+        emaShape.moveTo(0, BH * 0.47);
+        emaShape.lineTo(BW * 0.48, BH * 0.31);
+        emaShape.lineTo(BW * 0.48, -BH * 0.47);
+        emaShape.lineTo(-BW * 0.48, -BH * 0.47);
+        emaShape.lineTo(-BW * 0.48, BH * 0.31);
+        emaShape.closePath();
+
+        const emaExtrudeGeo = new THREE.ExtrudeGeometry(emaShape, {
+          depth: 0.055,
+          bevelEnabled: true,
+          bevelThickness: 0.012,
+          bevelSize: 0.012,
+          bevelSegments: 2
+        });
+        emaExtrudeGeo.translate(0, 0, -0.0275);
+
+        const emaBodyMat = new THREE.ShaderMaterial({
+          uniforms: emaUniforms,
+          vertexShader: `
+            varying vec3 vNormal;
+            void main() {
+              vNormal = normalize(normalMatrix * normal);
+              gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+            }
+          `,
+          fragmentShader: `
+            precision highp float;
+            uniform float uWood;
+            uniform float uBlossom;
+            varying vec3 vNormal;
+            void main() {
+              float vis = smoothstep(0.18, 0.72, uWood);
+              if (vis < 0.02) discard;
+              float diff = max(dot(normalize(vNormal), normalize(vec3(0.3, 0.8, 0.6))), 0.0);
+              vec3 col = mix(vec3(0.24, 0.12, 0.06), vec3(0.46, 0.25, 0.13), diff);
+              col += vec3(0.18, 0.06, 0.10) * uBlossom;
+              gl_FragColor = vec4(col, vis);
+            }
+          `,
+          transparent: true
+        });
+
+        const emaCenterY = -cordLen - BH * 0.37;
+        const emaBody = new THREE.Mesh(emaExtrudeGeo, emaBodyMat);
+        emaBody.position.y = emaCenterY;
+        emaPivot.add(emaBody);
+
+        // Front & Back Upright Note Faces (both read strictly left-to-right!)
+        const emaFaceMat = new THREE.ShaderMaterial({
+          uniforms: emaUniforms,
+          vertexShader: `
+            varying vec2 vUv;
+            void main() {
+              vUv = uv;
+              gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+            }
+          `,
+          fragmentShader: `
+            precision highp float;
+            uniform sampler2D uMap;
+            uniform float uWood;
+            uniform float uBlossom;
+            uniform float uTime;
+            varying vec2 vUv;
+            void main() {
+              float vis = smoothstep(0.18, 0.72, uWood);
+              if (vis < 0.02) discard;
+              vec4 tex = texture2D(uMap, vUv);
+              if (tex.a < 0.15) discard;
+              // Warm gentle lantern-like illumination so note stays vivid in moonlit night
+              float pulse = 1.02 + 0.04 * sin(uTime * 1.8);
+              vec3 col = tex.rgb * pulse + vec3(0.08, 0.03, 0.05) * uBlossom;
+              gl_FragColor = vec4(col, tex.a * vis);
+            }
+          `,
+          transparent: true
+        });
+
+        const emaFaceGeo = new THREE.PlaneGeometry(BW, BH);
+        const emaFront = new THREE.Mesh(emaFaceGeo, emaFaceMat);
+        emaFront.position.set(0, emaCenterY, 0.044);
+        emaPivot.add(emaFront);
+
+        const emaBack = new THREE.Mesh(emaFaceGeo, emaFaceMat);
+        emaBack.position.set(0, emaCenterY, -0.044);
+        emaBack.rotation.y = Math.PI;
+        emaPivot.add(emaBack);
+
+        // Slight welcoming angle toward viewer
+        emaPivot.rotation.y = -0.22;
+
+        // Collect interactive meshes for tapping the hanging board
+        const emaClickTargets = [emaFront, emaBack, emaBody];
+
+        // Twigs
+        const twigGeo = new THREE.BufferGeometry();
+        twigGeo.setAttribute('position', new THREE.Float32BufferAttribute(twigPos, 3));
+        twigGeo.setAttribute('aOrder',   new THREE.Float32BufferAttribute(twigOrder, 1));
+        twigGeo.setAttribute('aTip',     new THREE.Float32BufferAttribute(twigTip, 1));
+        group.add(new THREE.LineSegments(twigGeo, new THREE.ShaderMaterial({
+          uniforms: sakuraUniforms,
+          vertexShader: `
+            attribute float aOrder; attribute float aTip; uniform float uTime;
+            varying float vOrder; varying float vTip;
+            void main() {
+              vec3 pos = position;
+              float sway = max(0.0, (pos.y + 2.45) / 5.8) * 0.095;
+              pos.x += sin(uTime * 1.1 + pos.y * 0.55) * sway;
+              pos.z += cos(uTime * 0.9 + pos.x * 0.45) * sway * 0.7;
+              vOrder = aOrder; vTip = aTip;
+              gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
+            }
+          `,
+          fragmentShader: `
+            precision highp float;
+            uniform float uGrow; uniform float uWood; uniform float uBlossom;
+            varying float vOrder; varying float vTip;
+            void main() {
+              if (vOrder > uGrow) discard;
+              float appear = smoothstep(vOrder - 0.02, vOrder + 0.06, uGrow);
+              vec3 skelTwig = mix(vec3(0.14, 0.88, 0.48), vec3(0.65, 1.0, 0.82), vTip);
+              vec3 woodTwig = mix(vec3(0.18, 0.13, 0.11), vec3(0.56, 0.46, 0.42), vTip * 0.85) + vec3(0.35, 0.14, 0.22) * uBlossom * 0.65;
+              gl_FragColor = vec4(mix(skelTwig, woodTwig, smoothstep(0.15, 0.95, uWood)), appear * mix(0.72, 0.62, uWood) * (1.0 - uBlossom * 0.35));
+            }
+          `,
+          transparent: true, depthWrite: false
+        })));
+
+        // Ground Rings & Floor Glow
+        const ringGeo = new THREE.RingGeometry(2.12, 2.21, 112);
+        ringGeo.rotateX(-Math.PI / 2);
+        const ringMesh = new THREE.Mesh(ringGeo, new THREE.ShaderMaterial({
+          uniforms: sakuraUniforms,
+          vertexShader: `varying vec2 vPos; void main(){ vPos = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+          fragmentShader: `
+            precision highp float;
+            uniform float uTime; uniform float uGrow; uniform float uWood; uniform float uPetals;
+            varying vec2 vPos;
+            void main() {
+              float vis = max(smoothstep(0.0,0.06,uGrow)*(1.0-smoothstep(0.02,0.55,uWood)), smoothstep(0.84,1.0,uPetals)*0.55);
+              if (vis < 0.01) discard;
+              float shimmer = 0.78 + 0.22 * sin(atan(vPos.y, vPos.x) * 4.0 - uTime * 2.8);
+              gl_FragColor = vec4(0.36, 1.0, 0.68, vis * shimmer * 0.95);
+            }
+          `,
+          transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide
+        }));
+        ringMesh.position.y = GROUND_Y + 0.02;
+        group.add(ringMesh);
+
+        const dashGeo = new THREE.RingGeometry(2.38, 2.43, 96);
+        dashGeo.rotateX(-Math.PI / 2);
+        const dashMesh = new THREE.Mesh(dashGeo, new THREE.ShaderMaterial({
+          uniforms: sakuraUniforms,
+          vertexShader: `varying vec2 vPos; void main(){ vPos = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+          fragmentShader: `
+            precision highp float;
+            uniform float uTime; uniform float uGrow; uniform float uWood;
+            varying vec2 vPos;
+            void main() {
+              float vis = smoothstep(0.0,0.08,uGrow)*(1.0-smoothstep(0.0,0.45,uWood));
+              if (vis < 0.01) discard;
+              float dash = smoothstep(0.25, 0.45, sin((atan(vPos.y, vPos.x) + uTime * 0.45) * 24.0));
+              gl_FragColor = vec4(0.22, 0.96, 0.60, vis * dash * 0.52);
+            }
+          `,
+          transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide
+        }));
+        dashMesh.position.y = GROUND_Y + 0.02;
+        group.add(dashMesh);
+
+        const floorGeo = new THREE.CircleGeometry(3.5, 64);
+        floorGeo.rotateX(-Math.PI / 2);
+        const floorMesh = new THREE.Mesh(floorGeo, new THREE.ShaderMaterial({
+          uniforms: sakuraUniforms,
+          vertexShader: `varying vec2 vPos; void main(){ vPos = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+          fragmentShader: `
+            precision highp float;
+            uniform float uGrow; uniform float uWood; uniform float uBlossom; uniform float uPetals;
+            varying vec2 vPos;
+            void main() {
+              float d = length(vPos) / 3.5;
+              float radial = exp(-d * d * 3.2);
+              float ringGlow = exp(-pow((d - 0.62) * 10.5, 2.0));
+              float skelVis = smoothstep(0.0,0.08,uGrow)*(1.0-smoothstep(0.02,0.55,uWood));
+              float sakuraBounce = uBlossom * (1.0 - uPetals * 0.65) * 0.24;
+              vec3 col = vec3(0.14,0.90,0.50)*(radial*0.34+ringGlow*0.45)*skelVis + vec3(0.95,0.42,0.62)*radial*sakuraBounce;
+              float a = max(skelVis*(radial*0.36+ringGlow*0.48), sakuraBounce*radial);
+              if (a < 0.005) discard;
+              gl_FragColor = vec4(col, a);
+            }
+          `,
+          transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide
+        }));
+        floorMesh.position.y = GROUND_Y + 0.005;
+        group.add(floorMesh);
+
+        // Rocks
+        const rockMat = new THREE.ShaderMaterial({
+          uniforms: sakuraUniforms,
+          vertexShader: `
+            varying vec3 vNormal; varying vec3 vPos; varying vec3 vViewPos;
+            void main() {
+              vNormal = normalize(normalMatrix * normal); vPos = position;
+              vec4 mv = modelViewMatrix * vec4(position, 1.0); vViewPos = -mv.xyz;
+              gl_Position = projectionMatrix * mv;
+            }
+          `,
+          fragmentShader: `
+            precision highp float;
+            uniform float uGrow; uniform float uWood; uniform float uBlossom;
+            varying vec3 vNormal; varying vec3 vPos; varying vec3 vViewPos;
+            void main() {
+              float vis = smoothstep(0.0, 0.10, uGrow);
+              if (vis < 0.01) discard;
+              vec3 N = normalize(vNormal), V = normalize(vViewPos);
+              float fresnel = pow(1.0 - max(dot(N, V), 0.0), 2.0);
+              float wire = max(1.0 - smoothstep(0.02,0.11,abs(fract(vPos.x*6.0)-0.5)), 1.0 - smoothstep(0.02,0.11,abs(fract(vPos.z*6.0)-0.5)));
+              vec3 skelRock = mix(vec3(0.015,0.11,0.06), vec3(0.32,1.0,0.62), fresnel*0.8 + wire*0.55);
+              float diff = max(dot(N, normalize(vec3(0.25,0.92,0.35))), 0.0);
+              vec3 stone = vec3(0.07,0.072,0.08) + vec3(0.18,0.175,0.19)*diff*(0.7+0.3*(sin(vPos.x*19.0+vPos.z*17.0)*0.5+0.5));
+              stone += vec3(0.36,0.15,0.24)*uBlossom*(0.18+diff*0.62) + vec3(0.20,0.18,0.22)*fresnel*0.35;
+              float wm = smoothstep(0.0, 0.48, uWood);
+              gl_FragColor = vec4(mix(skelRock, stone, wm), mix(0.68, 1.0, wm) * vis);
+            }
+          `,
+          transparent: true
+        });
+        [
+          { x: -1.18, z: 0.86, sx: 0.48, sy: 0.27, sz: 0.38 }, { x: -0.62, z: 1.26, sx: 0.32, sy: 0.21, sz: 0.28 },
+          { x: 0.62, z: 1.18, sx: 0.52, sy: 0.30, sz: 0.42 },  { x: 1.30, z: 0.54, sx: 0.38, sy: 0.24, sz: 0.34 },
+          { x: 1.06, z: -0.84, sx: 0.46, sy: 0.26, sz: 0.38 }, { x: 0.14, z: -1.30, sx: 0.50, sy: 0.28, sz: 0.36 },
+          { x: -1.14, z: -0.80, sx: 0.42, sy: 0.25, sz: 0.36 }, { x: -1.60, z: 0.10, sx: 0.28, sy: 0.17, sz: 0.25 },
+          { x: 1.62, z: -0.18, sx: 0.26, sy: 0.16, sz: 0.22 }, { x: 0.04, z: 1.48, sx: 0.24, sy: 0.15, sz: 0.21 }
+        ].forEach((rc) => {
+          const g = new THREE.IcosahedronGeometry(1.0, 1);
+          const pa = g.attributes.position;
+          for (let i = 0; i < pa.count; i++) {
+            const vx = pa.getX(i), vy = pa.getY(i), vz = pa.getZ(i);
+            const j = 0.76 + 0.36 * Math.sin(vx * 4.7 + vz * 3.3 + rc.x * 5.0);
+            pa.setXYZ(i, vx * rc.sx * j, Math.max(-0.06, vy * rc.sy * j), vz * rc.sz * j);
+          }
+          g.computeVertexNormals();
+          const rm = new THREE.Mesh(g, rockMat);
+          rm.position.set(rc.x, GROUND_Y + 0.03, rc.z);
+          rm.rotation.y = rand() * Math.PI * 2;
+          group.add(rm);
+        });
+
+        function makeClusterTex() {
+          const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+          const g = c.getContext('2d');
+          const bg = g.createRadialGradient(64, 64, 6, 64, 64, 58);
+          bg.addColorStop(0, 'rgba(255,250,252,0.55)'); bg.addColorStop(0.55, 'rgba(255,236,244,0.25)'); bg.addColorStop(1, 'rgba(255,220,235,0)');
+          g.fillStyle = bg; g.beginPath(); g.arc(64, 64, 58, 0, Math.PI * 2); g.fill();
+          const rt = createRng(104729);
+          for (let i = 0; i < 14; i++) {
+            const ang = rt() * Math.PI * 2, dist = Math.sqrt(rt()) * 34;
+            const px = 64 + Math.cos(ang) * dist, py = 64 + Math.sin(ang) * dist;
+            const rx = 10 + rt() * 9, ry = 6 + rt() * 6;
+            g.save(); g.translate(px, py); g.rotate(rt() * Math.PI * 2);
+            const pg = g.createRadialGradient(0, 0, 1, 0, 0, rx);
+            pg.addColorStop(0, 'rgba(255,255,255,0.94)'); pg.addColorStop(0.65, 'rgba(255,242,248,0.72)'); pg.addColorStop(1, 'rgba(255,228,238,0)');
+            g.fillStyle = pg; g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); g.fill(); g.restore();
+          }
+          const t = new THREE.CanvasTexture(c); t.needsUpdate = true; return t;
+        }
+        function makePetalTex() {
+          const c = document.createElement('canvas'); c.width = 64; c.height = 64;
+          const g = c.getContext('2d');
+          g.save(); g.translate(32, 32);
+          g.beginPath(); g.moveTo(0, 25);
+          g.bezierCurveTo(-13, 14, -17, -10, -4, -24); g.lineTo(0, -18); g.lineTo(4, -24);
+          g.bezierCurveTo(17, -10, 13, 14, 0, 25); g.closePath();
+          const grad = g.createLinearGradient(0, 25, 0, -24);
+          grad.addColorStop(0, 'rgba(244,118,158,0.96)'); grad.addColorStop(0.45, 'rgba(255,198,218,0.98)'); grad.addColorStop(1, 'rgba(255,250,252,1)');
+          g.fillStyle = grad; g.fill(); g.restore();
+          const t = new THREE.CanvasTexture(c); t.needsUpdate = true; return t;
+        }
+        function makeGlowTex() {
+          const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+          const g = c.getContext('2d');
+          const grad = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+          grad.addColorStop(0, 'rgba(255,255,255,1)'); grad.addColorStop(0.28, 'rgba(255,225,238,0.52)');
+          grad.addColorStop(0.65, 'rgba(255,160,200,0.14)'); grad.addColorStop(1, 'rgba(255,140,185,0)');
+          g.fillStyle = grad; g.fillRect(0, 0, 128, 128);
+          const t = new THREE.CanvasTexture(c); t.needsUpdate = true; return t;
+        }
+
+        const clusterTex = makeClusterTex();
+        const petalTex   = makePetalTex();
+        const glowTex    = makeGlowTex();
+
+        const auraMesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({
+          uniforms: { uTex: { value: glowTex }, uTime: sakuraUniforms.uTime, uGrow: sakuraUniforms.uGrow, uWood: sakuraUniforms.uWood, uBlossom: sakuraUniforms.uBlossom, uPetals: sakuraUniforms.uPetals },
+          vertexShader: `varying vec2 vUv; void main(){ vUv = uv; vec4 mv = modelViewMatrix * vec4(0.0,0.0,0.0,1.0); mv.xy += position.xy * vec2(8.8,6.2); gl_Position = projectionMatrix * mv; }`,
+          fragmentShader: `
+            precision highp float;
+            uniform sampler2D uTex; uniform float uTime; uniform float uGrow; uniform float uWood; uniform float uBlossom; uniform float uPetals;
+            varying vec2 vUv;
+            void main() {
+              float g = texture2D(uTex, vUv).r;
+              float emVis = smoothstep(0.35,1.0,uGrow)*(1.0-smoothstep(0.0,0.55,uWood))*0.24;
+              float pkVis = uBlossom*(1.0-uPetals*0.60)*0.34;
+              float a = g * max(emVis, pkVis) * (0.92 + 0.08 * sin(uTime * 1.6));
+              if (a < 0.004) discard;
+              gl_FragColor = vec4(vec3(0.16,0.96,0.55)*emVis + vec3(1.0,0.45,0.68)*pkVis, a);
+            }
+          `,
+          transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
+        }));
+        auraMesh.position.set(0.05, 1.45, -0.3);
+        group.add(auraMesh);
+
+        const BLOSSOM_COUNT = IS_MOBILE ? 14000 : 21000;
+        const bPos = new Float32Array(BLOSSOM_COUNT * 3);
+        const bColor = new Float32Array(BLOSSOM_COUNT * 3);
+        const bMeta = new Float32Array(BLOSSOM_COUNT * 4);
+        const canopyCenter = new THREE.Vector3(0.08, 1.25, 0.0);
+
+        for (let i = 0; i < BLOSSOM_COUNT; i++) {
+          const anchor = blossomAnchors[Math.floor(rand() * blossomAnchors.length)];
+          const u = rand() * Math.PI * 2, v = Math.acos(2 * rand() - 1);
+          const rad = Math.pow(rand(), 0.58) * (anchor.spread + 0.32);
+          const x = anchor.pos.x + rad * Math.sin(v) * Math.cos(u) * 1.15;
+          const y = anchor.pos.y + rad * Math.cos(v) * 0.72 + 0.06;
+          const z = anchor.pos.z + rad * Math.sin(v) * Math.sin(u) * 1.15;
+          bPos[i * 3] = x; bPos[i * 3 + 1] = y; bPos[i * 3 + 2] = z;
+
+          const distCore = Math.sqrt((x - canopyCenter.x) ** 2 + ((y - canopyCenter.y) ** 2) * 1.6 + (z - canopyCenter.z) ** 2);
+          const exp = THREE.MathUtils.clamp((y - canopyCenter.y + 1.1) * 0.38 + distCore * 0.24 + (rand() - 0.5) * 0.22, 0, 1);
+          const col = new THREE.Color();
+          if (exp < 0.38) col.lerpColors(new THREE.Color('#6a1e3c'), new THREE.Color('#d45683'), exp / 0.38);
+          else if (exp < 0.74) col.lerpColors(new THREE.Color('#d45683'), new THREE.Color('#ffb7ce'), (exp - 0.38) / 0.36);
+          else col.lerpColors(new THREE.Color('#ffb7ce'), new THREE.Color('#fff4f8'), (exp - 0.74) / 0.26);
+
+          bColor[i * 3] = col.r; bColor[i * 3 + 1] = col.g; bColor[i * 3 + 2] = col.b;
+          bMeta[i * 4] = 0.14 + rand() * 0.19; bMeta[i * 4 + 1] = anchor.order;
+          bMeta[i * 4 + 2] = rand() * Math.PI * 2; bMeta[i * 4 + 3] = rand();
+        }
+
+        const quad = new THREE.PlaneGeometry(1, 1);
+        const blossomGeo = new THREE.InstancedBufferGeometry();
+        blossomGeo.index = quad.index; blossomGeo.attributes.position = quad.attributes.position; blossomGeo.attributes.uv = quad.attributes.uv;
+        blossomGeo.instanceCount = BLOSSOM_COUNT;
+        blossomGeo.setAttribute('aPos', new THREE.InstancedBufferAttribute(bPos, 3));
+        blossomGeo.setAttribute('aColor', new THREE.InstancedBufferAttribute(bColor, 3));
+        blossomGeo.setAttribute('aMeta', new THREE.InstancedBufferAttribute(bMeta, 4));
+
+        const blossomMesh = new THREE.Mesh(blossomGeo, new THREE.ShaderMaterial({
+          uniforms: { uTex: { value: clusterTex }, uTime: sakuraUniforms.uTime, uGrow: sakuraUniforms.uGrow, uWood: sakuraUniforms.uWood, uBlossom: sakuraUniforms.uBlossom, uPetals: sakuraUniforms.uPetals },
+          vertexShader: `
+            attribute vec3 aPos; attribute vec3 aColor; attribute vec4 aMeta;
+            uniform float uTime; uniform float uGrow; uniform float uWood; uniform float uBlossom; uniform float uPetals;
+            varying vec2 vUv; varying vec3 vColor; varying float vAlpha;
+            void main() {
+              float size = aMeta.x, order = aMeta.y, phase = aMeta.z, shed = aMeta.w;
+              float skelMist = smoothstep(order - 0.04, order + 0.10, uGrow) * (1.0 - smoothstep(0.05, 0.55, uWood)) * step(0.45, shed);
+              float bloomT = smoothstep(shed * 0.52, shed * 0.52 + 0.48, uBlossom);
+              float easeBloom = 1.0 - pow(1.0 - bloomT, 3.0);
+              float windBias = clamp((aPos.x + 3.2) / 6.4, 0.0, 1.0) * 0.35 + shed * 0.65;
+              float shedFade = 1.0 - smoothstep(windBias * 0.48, windBias * 0.48 + 0.52, uPetals) * 0.72;
+              float activeScale = max(skelMist * 0.85, easeBloom * shedFade);
+              vec3 pos = aPos;
+              float sway = max(0.0, (pos.y + 2.45) / 5.8) * (0.095 + uPetals * 0.16);
+              pos.x += sin(uTime * 1.2 + phase + pos.y * 0.5) * sway;
+              pos.y += cos(uTime * 1.0 + phase * 1.4) * sway * 0.45;
+              vec4 mv = modelViewMatrix * vec4(pos, 1.0);
+              float ang = phase + sin(uTime * 0.75 + phase) * 0.22;
+              float ca = cos(ang), sa = sin(ang);
+              mv.xy += vec2(position.x * ca - position.y * sa, position.x * sa + position.y * ca) * (size * activeScale);
+              gl_Position = projectionMatrix * mv;
+              vUv = uv;
+              vColor = mix(mix(vec3(0.12,0.78,0.42), vec3(0.55,1.0,0.76), shed), aColor, smoothstep(0.0, 0.16, uBlossom));
+              vAlpha = max(skelMist * 0.34, easeBloom * shedFade * 0.86);
+            }
+          `,
+          fragmentShader: `
+            precision highp float; uniform sampler2D uTex;
+            varying vec2 vUv; varying vec3 vColor; varying float vAlpha;
+            void main() {
+              if (vAlpha < 0.02) discard;
+              vec4 tex = texture2D(uTex, vUv);
+              float a = tex.a * vAlpha;
+              if (a < 0.05) discard;
+              gl_FragColor = vec4(tex.rgb * vColor, a);
+            }
+          `,
+          transparent: true, depthTest: true, depthWrite: false
+        }));
+        blossomMesh.frustumCulled = false;
+        group.add(blossomMesh);
+
+        const SPARK_COUNT = IS_MOBILE ? 600 : 950;
+        const sSeed = new Float32Array(SPARK_COUNT * 4);
+        for (let i = 0; i < SPARK_COUNT; i++) {
+          sSeed[i * 4] = rand() * Math.PI * 2; sSeed[i * 4 + 1] = 0.25 + Math.pow(rand(), 0.7) * 2.55;
+          sSeed[i * 4 + 2] = 0.25 + rand() * 0.65; sSeed[i * 4 + 3] = rand() * Math.PI * 2;
+        }
+        const sparkGeo = new THREE.InstancedBufferGeometry();
+        sparkGeo.index = quad.index; sparkGeo.attributes.position = quad.attributes.position; sparkGeo.attributes.uv = quad.attributes.uv;
+        sparkGeo.instanceCount = SPARK_COUNT;
+        sparkGeo.setAttribute('aSeed', new THREE.InstancedBufferAttribute(sSeed, 4));
+        const sparkMesh = new THREE.Mesh(sparkGeo, new THREE.ShaderMaterial({
+          uniforms: { uTex: { value: glowTex }, uTime: sakuraUniforms.uTime, uGrow: sakuraUniforms.uGrow, uWood: sakuraUniforms.uWood, uBlossom: sakuraUniforms.uBlossom },
+          vertexShader: `
+            attribute vec4 aSeed; uniform float uTime; uniform float uGrow; uniform float uWood; uniform float uBlossom;
+            varying vec2 vUv; varying vec3 vColor; varying float vAlpha;
+            void main() {
+              float life = fract(uTime * aSeed.z * 0.22 + aSeed.w);
+              float ang = aSeed.x + uTime * (0.25 + aSeed.z * 0.2) + life * 1.4;
+              float r = aSeed.y * (0.65 + 0.55 * sin(life * 3.14159));
+              vec4 mv = modelViewMatrix * vec4(cos(ang) * r, -2.45 + life * 6.2, sin(ang) * r, 1.0);
+              mv.xy += position.xy * ((0.045 + 0.045 * sin(aSeed.w * 12.0)) * (0.6 + 0.4 * sin(uTime * 3.0 + aSeed.w)));
+              gl_Position = projectionMatrix * mv;
+              vUv = uv;
+              float emMode = smoothstep(0.0,0.1,uGrow)*(1.0-smoothstep(0.05,0.6,uWood));
+              vColor = mix(vec3(0.35,1.0,0.68), mix(vec3(1.0,0.75,0.88), vec3(1.0,0.92,0.74), fract(aSeed.w * 5.0)), smoothstep(0.0,0.3,uBlossom));
+              vAlpha = sin(life * 3.14159) * max(emMode * 0.85, uBlossom * 0.48);
+            }
+          `,
+          fragmentShader: `
+            precision highp float; uniform sampler2D uTex;
+            varying vec2 vUv; varying vec3 vColor; varying float vAlpha;
+            void main() { if (vAlpha < 0.02) discard; gl_FragColor = vec4(vColor * 1.3, texture2D(uTex, vUv).r * vAlpha); }
+          `,
+          transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
+        }));
+        sparkMesh.frustumCulled = false;
+        group.add(sparkMesh);
+
+        const PETAL_COUNT = IS_MOBILE ? 2600 : 4000;
+        const pStart = new Float32Array(PETAL_COUNT * 3);
+        const pVel = new Float32Array(PETAL_COUNT * 3);
+        const pColor = new Float32Array(PETAL_COUNT * 3);
+        const pMeta = new Float32Array(PETAL_COUNT * 4);
+        const SHADES = [new THREE.Color('#fff5f8'), new THREE.Color('#ffdbe7'), new THREE.Color('#ffb6cd'), new THREE.Color('#ff8eb2'), new THREE.Color('#f26997')];
+
+        for (let i = 0; i < PETAL_COUNT; i++) {
+          const anchor = blossomAnchors[Math.floor(rand() * blossomAnchors.length)];
+          pStart[i * 3] = anchor.pos.x + (rand() - 0.5) * 1.3;
+          pStart[i * 3 + 1] = anchor.pos.y + (rand() - 0.5) * 0.9;
+          pStart[i * 3 + 2] = anchor.pos.z + (rand() - 0.5) * 1.3;
+          const outAng = Math.atan2(pStart[i * 3 + 2], pStart[i * 3]) + (rand() - 0.5) * 1.25;
+          const gust = 3.2 + rand() * 6.5;
+          pVel[i * 3] = Math.cos(outAng) * gust + (1.4 + rand() * 2.4);
+          pVel[i * 3 + 1] = -(1.4 + rand() * 3.4) + rand() * 1.6;
+          pVel[i * 3 + 2] = Math.sin(outAng) * gust;
+          const col = SHADES[Math.floor(rand() * SHADES.length)];
+          pColor[i * 3] = col.r; pColor[i * 3 + 1] = col.g; pColor[i * 3 + 2] = col.b;
+          pMeta[i * 4] = (0.048 + rand() * 0.068) * (rand() > 0.90 ? 1.55 : 1.0);
+          pMeta[i * 4 + 1] = rand() * 0.50;
+          pMeta[i * 4 + 2] = rand() * Math.PI * 2;
+          pMeta[i * 4 + 3] = (rand() < 0.5 ? -1 : 1) * (3.2 + rand() * 5.2);
+        }
+        const petalGeo = new THREE.InstancedBufferGeometry();
+        petalGeo.index = quad.index; petalGeo.attributes.position = quad.attributes.position; petalGeo.attributes.uv = quad.attributes.uv;
+        petalGeo.instanceCount = PETAL_COUNT;
+        petalGeo.setAttribute('aStart', new THREE.InstancedBufferAttribute(pStart, 3));
+        petalGeo.setAttribute('aVel', new THREE.InstancedBufferAttribute(pVel, 3));
+        petalGeo.setAttribute('aColor', new THREE.InstancedBufferAttribute(pColor, 3));
+        petalGeo.setAttribute('aMeta', new THREE.InstancedBufferAttribute(pMeta, 4));
+        const petalMesh = new THREE.Mesh(petalGeo, new THREE.ShaderMaterial({
+          uniforms: { uTex: { value: petalTex }, uTime: sakuraUniforms.uTime, uPetals: sakuraUniforms.uPetals },
+          vertexShader: `
+            attribute vec3 aStart; attribute vec3 aVel; attribute vec3 aColor; attribute vec4 aMeta;
+            uniform float uTime; uniform float uPetals;
+            varying vec2 vUv; varying vec3 vColor; varying float vAlpha;
+            void main() {
+              float size = aMeta.x, delay = aMeta.y, phase = aMeta.z, spin = aMeta.w;
+              float t = clamp((uPetals - delay) / (1.0 - delay + 0.001), 0.0, 1.0);
+              vec3 pos = aStart + aVel * (t * (0.45 + 0.55 * t));
+              pos.x += sin(t * 6.5 + phase) * 1.15 * t;
+              pos.y += sin(t * 4.5 + phase * 1.7) * 0.55 * t - t * t * 1.25;
+              pos.z += cos(t * 6.0 + phase) * 1.15 * t;
+              vec4 mv = modelViewMatrix * vec4(pos, 1.0);
+              float ang = phase + uTime * spin * 0.45 + t * spin * 1.4;
+              float ca = cos(ang), sa = sin(ang);
+              float tumble = cos(uTime * 3.8 + phase + t * 9.5);
+              vec2 p = vec2(position.x * (0.35 + 0.65 * abs(tumble)), position.y);
+              float pop = smoothstep(0.0, 0.06, t) * (1.0 - smoothstep(0.82, 1.0, t));
+              mv.xy += vec2(p.x * ca - p.y * sa, p.x * sa + p.y * ca) * (size * pop);
+              gl_Position = projectionMatrix * mv;
+              vUv = uv;
+              vColor = aColor * (1.0 + pow(abs(tumble), 4.0) * 0.35);
+              vAlpha = pop * 0.96;
+            }
+          `,
+          fragmentShader: `
+            precision highp float; uniform sampler2D uTex;
+            varying vec2 vUv; varying vec3 vColor; varying float vAlpha;
+            void main() {
+              if (vAlpha < 0.03) discard;
+              vec4 tex = texture2D(uTex, vUv);
+              float a = tex.a * vAlpha;
+              if (a < 0.14) discard;
+              gl_FragColor = vec4(tex.rgb * vColor, a);
+            }
+          `,
+          transparent: true, depthTest: true, depthWrite: false
+        }));
+        petalMesh.frustumCulled = false;
+        group.add(petalMesh);
+
+        // Hook up Ema modal button
+        const emaModal = document.getElementById('ema-modal');
+        document.getElementById('btn-read-ema').addEventListener('click', () => emaModal.classList.add('show'));
+        document.getElementById('btn-close-ema').addEventListener('click', () => emaModal.classList.remove('show'));
+        emaModal.addEventListener('click', (e) => {
+          if (e.target === emaModal) emaModal.classList.remove('show');
+        });
+
+        return {
+          group,
+          emaClickTargets,
+          openEmaModal() {
+            if (sakuraUniforms.uWood.value > 0.2) emaModal.classList.add('show');
+          },
+          duration: 20.0,
+          stages: ['Skeleton', 'Wood', 'Blossoms', 'Petals'],
+          stageStarts: [0.02, 0.31, 0.54, 0.78],
+          title: 'Code Sakura',
+          subtitle: 'Tap the hanging Japanese board to read your note',
+          quoteBn: '“' + SAKURA_BOARD_NOTE + '”',
+          quoteEn: '— Written on the Sakura Wishing Board',
+          themeClass: 'theme-sakura',
+          showPortraitTools: false,
+          showSakuraTools: true,
+          onLeave() {
+            emaModal.classList.remove('show');
+          },
+          defaultCam() {
+            const zf = aspectZoomFactor();
+            return { theta: 0.28, phi: 1.24, radius: 10.8 * zf, targetY: 0.18 };
+          },
+          update(dt, p, camState, autoCam) {
+            sakuraUniforms.uTime.value += dt;
+            const t = sakuraUniforms.uTime.value;
+
+            sakuraUniforms.uGrow.value    = THREE.MathUtils.clamp(p / 0.27, 0, 1);
+            sakuraUniforms.uWood.value    = THREE.MathUtils.clamp((p - 0.29) / 0.19, 0, 1);
+            sakuraUniforms.uBlossom.value = THREE.MathUtils.clamp((p - 0.50) / 0.23, 0, 1);
+            sakuraUniforms.uPetals.value  = THREE.MathUtils.clamp((p - 0.76) / 0.24, 0, 1);
+
+            // Gentle breeze pendulum swing on the hanging Japanese wooden board
+            const windBoost = 1.0 + sakuraUniforms.uPetals.value * 1.45;
+            const branchSwayX = Math.sin(t * 1.05 + EMA_TIE_POS.y * 0.55) * 0.032;
+            const branchSwayZ = Math.cos(t * 0.85 + EMA_TIE_POS.x * 0.45) * 0.020;
+            emaPivot.position.set(EMA_TIE_POS.x + branchSwayX, EMA_TIE_POS.y, EMA_TIE_POS.z + branchSwayZ);
+            emaPivot.rotation.z = Math.sin(t * 1.35) * 0.065 * windBoost;
+            emaPivot.rotation.x = Math.cos(t * 1.05) * 0.038 * windBoost;
+            emaPivot.rotation.y = -0.22 + Math.sin(t * 0.72) * 0.11;
+
+            const zf = aspectZoomFactor();
+            if (autoCam) {
+              camState.goalTheta += dt * 0.19;
+              if (p < 0.29) { camState.goalRadius = 10.6 * zf; camState.goalPhi = 1.24; camState.goalTargetY = 0.05; }
+              else if (p < 0.50) { camState.goalRadius = 10.8 * zf; camState.goalPhi = 1.23; camState.goalTargetY = 0.25; }
+              else if (p < 0.76) { camState.goalRadius = 11.2 * zf; camState.goalPhi = 1.21; camState.goalTargetY = 0.40; }
+              else { camState.goalRadius = 12.0 * zf; camState.goalPhi = 1.24; camState.goalTargetY = 0.22; }
+            }
+
+            let stageIdx = 0;
+            if (p >= 0.76) stageIdx = 3;
+            else if (p >= 0.50) stageIdx = 2;
+            else if (p >= 0.29) stageIdx = 1;
+            return { stageIdx, showQuote: p >= 0.79 };
+          }
+        };
+      }
+
+      // =========================================================
+      // SCENE 3: EXACT FULL PHOTO IN UPRIGHT "I LOVE YOU" & "MY LOVE"
+      //          + HEARTFELT NOTE BELOW THE PHOTO
+      // =========================================================
+      function buildExactPortraitScene() {
+        const group = new THREE.Group();
+        const rand = createRng(55213);
+
+        const PW = 1024;
+        const PH = 1024;
+        const portraitCanvas = document.createElement('canvas');
+        portraitCanvas.width = PW;
+        portraitCanvas.height = PH;
+        const pCtx = portraitCanvas.getContext('2d');
+        pCtx.fillStyle = '#000000';
+        pCtx.fillRect(0, 0, PW, PH);
+
+        const portraitTex = new THREE.CanvasTexture(portraitCanvas);
+        portraitTex.minFilter = THREE.LinearFilter;
+        portraitTex.magFilter = THREE.LinearFilter;
+        portraitTex.wrapS = THREE.ClampToEdgeWrapping;
+        portraitTex.wrapT = THREE.ClampToEdgeWrapping;
+        portraitTex.needsUpdate = true;
+
+        // 2048x2048 POT typography mask with flipY = false so every word reads strictly upright
+        const TW = 2048;
+        const TH = 2048;
+        const textMaskCanvas = document.createElement('canvas');
+        textMaskCanvas.width = TW;
+        textMaskCanvas.height = TH;
+        const tCtx = textMaskCanvas.getContext('2d');
+
+        const WORD_MODES = [
+          { label: 'Words: Both',       tokens: ['I LOVE YOU', 'MY LOVE'] },
+          { label: 'Words: I Love You', tokens: ['I LOVE YOU'] },
+          { label: 'Words: My Love',    tokens: ['MY LOVE'] }
+        ];
+        const DENSITY_MODES = [
+          { label: 'Detail: Ultra', scale: 4.5 },
+          { label: 'Detail: Sharp', scale: 5.8 },
+          { label: 'Detail: Bold',  scale: 7.4 }
+        ];
+        let wordModeIdx = 0;
+        let densityIdx = 0;
+
+        function drawTypographyMask() {
+          tCtx.clearRect(0, 0, TW, TH);
+          tCtx.fillStyle = '#000000';
+          tCtx.fillRect(0, 0, TW, TH);
+
+          const tokens = WORD_MODES[wordModeIdx].tokens;
+          const rowHeight = 16;
+          const totalRows = Math.round(TH / rowHeight);
+
+          tCtx.textBaseline = 'middle';
+          tCtx.textAlign = 'left';
+
+          for (let r = 0; r < totalRows; r++) {
+            const y = r * rowHeight + rowHeight * 0.53;
+            tCtx.font = (r % 2 === 0)
+              ? '900 15.2px "Inter", system-ui, sans-serif'
+              : '800 15.0px "Inter", system-ui, sans-serif';
+
+            let x = -((r * 61) % 130);
+            let idx = r % tokens.length;
+
+            while (x < TW + 160) {
+              const phrase = tokens[idx % tokens.length];
+              tCtx.fillStyle = (idx % 2 === 0) ? '#ffffff' : '#ececec';
+              tCtx.fillText(phrase, x, y);
+              const w = tCtx.measureText(phrase).width;
+              x += w + 6.5;
+              idx++;
+            }
+          }
+        }
+
+        drawTypographyMask();
+
+        const textMaskTex = new THREE.CanvasTexture(textMaskCanvas);
+        textMaskTex.flipY = false;
+        textMaskTex.wrapS = THREE.RepeatWrapping;
+        textMaskTex.wrapT = THREE.RepeatWrapping;
+        textMaskTex.minFilter = THREE.LinearMipmapLinearFilter;
+        textMaskTex.magFilter = THREE.LinearFilter;
+        textMaskTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+        textMaskTex.needsUpdate = true;
+
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(() => {
+            drawTypographyMask();
+            textMaskTex.needsUpdate = true;
+          });
+        }
+
+        let loadedImg = null;
+        let photoLoaded = false;
+        let currentPhotoDataUrl = '';
+        let userPhotoDeg = -90;
+        let planeW = 8.0;
+        let planeH = 4.5;
+
+        const portraitUniforms = {
+          uPortrait:   { value: portraitTex },
+          uTextMask:   { value: textMaskTex },
+          uTextRepeat: { value: new THREE.Vector2(1.75, 1.0) },
+          uTime:       { value: 0 },
+          uReveal:     { value: 0 },
+          uFocus:      { value: 0 },
+          uGlow:       { value: 0 },
+          uHasPhoto:   { value: 0 }
+        };
+
+        const portraitGeo = new THREE.PlaneGeometry(1, 1, 110, 110);
+        const portraitMat = new THREE.ShaderMaterial({
+          uniforms: portraitUniforms,
+          vertexShader: `
+            uniform sampler2D uPortrait;
+            uniform float uTime;
+            uniform float uFocus;
+            varying vec2 vUv;
+
+            void main() {
+              vUv = uv;
+              vec3 c = texture2D(uPortrait, uv).rgb;
+              float luma = dot(c, vec3(0.299, 0.587, 0.114));
+
+              vec3 pos = position;
+              float curve = -(pos.x * pos.x) * 0.14 - (pos.y * pos.y) * 0.10;
+              float relief = (luma - 0.35) * 0.085 * uFocus;
+              pos.z += curve + relief;
+              pos.y += sin(uTime * 1.1) * 0.008;
+
+              gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
+            }
+          `,
+          fragmentShader: `
+            precision highp float;
+            uniform sampler2D uPortrait;
+            uniform sampler2D uTextMask;
+            uniform vec2 uTextRepeat;
+            uniform float uTime;
+            uniform float uReveal;
+            uniform float uFocus;
+            uniform float uGlow;
+            uniform float uHasPhoto;
+
+            varying vec2 vUv;
+
+            void main() {
+              if (uHasPhoto < 0.5) discard;
+
+              vec3 photo = texture2D(uPortrait, vUv).rgb;
+
+              float uText = gl_FrontFacing ? vUv.x : (1.0 - vUv.x);
+              vec2 tUv = vec2(uText * uTextRepeat.x, (1.0 - vUv.y) * uTextRepeat.y);
+              float text = texture2D(uTextMask, tUv).r;
+
+              if (text < 0.10) discard;
+
+              float totalRows = max(24.0, uTextRepeat.y * 128.0);
+              float rowIdx = floor((1.0 - vUv.y) * totalRows) / totalRows;
+              float revealCoord = rowIdx * 0.86 + uText * 0.14;
+              float revealEdge = smoothstep(revealCoord - 0.045, revealCoord + 0.012, uReveal * 1.07);
+              if (revealEdge < 0.02) discard;
+
+              float writeSpark = exp(-pow((revealCoord - (uReveal * 1.07 - 0.015)) * 30.0, 2.0)) * (1.0 - smoothstep(0.92, 1.0, uReveal));
+
+              float luma = dot(photo, vec3(0.299, 0.587, 0.114));
+              vec3 col = pow(max(photo, vec3(0.0)), vec3(0.92)) * (1.14 + 0.08 * uFocus);
+              col = max(col, vec3(0.055, 0.042, 0.048));
+
+              float wave = sin((vUv.x * 2.4 - vUv.y * 1.4) * 3.14159 - uTime * 1.7);
+              float shimmer = smoothstep(0.76, 1.0, wave) * uGlow * 0.20 * (0.35 + luma);
+              col += vec3(1.0, 0.90, 0.93) * shimmer;
+
+              float glint = smoothstep(0.86, 0.98, luma);
+              col += vec3(1.0, 0.96, 0.98) * glint * (0.22 + 0.25 * sin(uTime * 3.8)) * uGlow;
+
+              col += vec3(1.0, 0.52, 0.66) * writeSpark * 1.05;
+
+              vec2 edge = min(vUv, 1.0 - vUv);
+              float edgeFade = smoothstep(0.0, 0.045, edge.x) * smoothstep(0.0, 0.045, edge.y);
+
+              float alpha = text * revealEdge * edgeFade;
+              if (alpha < 0.05) discard;
+
+              gl_FragColor = vec4(col, alpha);
+            }
+          `,
+          transparent: true,
+          side: THREE.DoubleSide
+        });
+
+        const portraitMesh = new THREE.Mesh(portraitGeo, portraitMat);
+        portraitMesh.position.y = 0.85; // Elevated nicely above the heartfelt note card
+        group.add(portraitMesh);
+
+        function updateTextScale() {
+          const density = DENSITY_MODES[densityIdx].scale;
+          portraitUniforms.uTextRepeat.value.set(planeW / density, planeH / density);
+        }
+
+        function computeIdealRadius() {
+          const screenAspect = window.innerWidth / Math.max(window.innerHeight, 1);
+          const tanHalfV = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5));
+          const dW = planeW / (2.0 * tanHalfV * screenAspect * 0.88);
+          const dH = planeH / (2.0 * tanHalfV * 0.56); // leaves spacious room underneath for the note
+          return Math.max(dW, dH, 6.4);
+        }
+
+        // Scene 3 UI buttons
+        const photoInput     = document.getElementById('photo-input');
+        const pickerOverlay  = document.getElementById('photo-picker-overlay');
+        const photoNoteCard  = document.getElementById('photo-note-card');
+        const btnToggleNote  = document.getElementById('btn-toggle-note');
+        const btnPickerCta   = document.getElementById('btn-picker-cta');
+        const btnUpload      = document.getElementById('btn-upload-photo');
+        const btnRotate      = document.getElementById('btn-rotate-photo');
+        const btnWordMode    = document.getElementById('btn-word-mode');
+        const btnDensity     = document.getElementById('btn-density');
+        const btnExport      = document.getElementById('btn-export-html');
+
+        btnToggleNote.addEventListener('click', () => {
+          const min = photoNoteCard.classList.toggle('minimized');
+          btnToggleNote.textContent = min ? 'Read Note' : 'Hide';
+        });
+
+        if (IS_LIVE_EXPORT) {
+          btnUpload.style.display = 'none';
+          btnRotate.style.display = 'none';
+          btnExport.style.display = 'none';
+        }
+
+        function renderLoadedPhotoToTexture() {
+          if (!loadedImg) return;
+          const deg = ((userPhotoDeg % 360) + 360) % 360;
+          const swapped = (deg === 90 || deg === 270);
+          const effW = swapped ? loadedImg.naturalHeight : loadedImg.naturalWidth;
+          const effH = swapped ? loadedImg.naturalWidth  : loadedImg.naturalHeight;
+          const imgAspect = effW / Math.max(effH, 1);
+
+          if (imgAspect >= 1.0) {
+            planeW = 8.0;
+            planeH = 8.0 / imgAspect;
+          } else {
+            planeH = 5.4;
+            planeW = 5.4 * imgAspect;
+          }
+
+          portraitMesh.scale.set(planeW, planeH, 1);
+          updateTextScale();
+
+          pCtx.save();
+          pCtx.fillStyle = '#000000';
+          pCtx.fillRect(0, 0, PW, PH);
+          pCtx.translate(PW * 0.5, PH * 0.5);
+          pCtx.rotate((deg * Math.PI) / 180);
+
+          const drawW = swapped ? PH : PW;
+          const drawH = swapped ? PW : PH;
+          pCtx.filter = 'contrast(1.10) saturate(1.12) brightness(1.05)';
+          pCtx.drawImage(loadedImg, -drawW * 0.5, -drawH * 0.5, drawW, drawH);
+          pCtx.restore();
+
+          portraitTex.needsUpdate = true;
+          portraitUniforms.uHasPhoto.value = 1.0;
+          photoLoaded = true;
+
+          pickerOverlay.classList.remove('show');
+          if (!IS_LIVE_EXPORT && currentPhotoDataUrl) {
+            btnExport.style.display = 'inline-block';
+          }
+
+          if (activeSceneIdx === 2) {
+            photoNoteCard.classList.add('show');
+            camState.goalRadius = computeIdealRadius();
+          }
+        }
+
+        function compressImageToDataUrl(img, maxDim) {
+          const c = document.createElement('canvas');
+          const scale = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
+          c.width = Math.max(1, Math.round(img.naturalWidth * scale));
+          c.height = Math.max(1, Math.round(img.naturalHeight * scale));
+          const cx = c.getContext('2d');
+          cx.drawImage(img, 0, 0, c.width, c.height);
+          return c.toDataURL('image/jpeg', 0.85);
+        }
+
+        function loadPhotoFromDataUrl(dataUrl, forcedDeg, saveToStorage) {
+          const img = new Image();
+          img.onload = () => {
+            loadedImg = img;
+            if (typeof forcedDeg === 'number' && !isNaN(forcedDeg)) {
+              userPhotoDeg = forcedDeg;
+            } else {
+              userPhotoDeg = (img.naturalHeight > img.naturalWidth * 1.15) ? -90 : 0;
+            }
+
+            try {
+              currentPhotoDataUrl = compressImageToDataUrl(img, 1024);
+            } catch (_) {
+              currentPhotoDataUrl = dataUrl;
+            }
+
+            if (saveToStorage) {
+              try {
+                localStorage.setItem(STORAGE_KEY_IMG, currentPhotoDataUrl);
+                localStorage.setItem(STORAGE_KEY_ROT, String(userPhotoDeg));
+              } catch (_) {}
+            }
+
+            renderLoadedPhotoToTexture();
+          };
+          img.src = dataUrl;
+        }
+
+        function tryAutoLoadPhoto() {
+          if (IS_LIVE_EXPORT) {
+            loadPhotoFromDataUrl(EMBEDDED_PHOTO.data, EMBEDDED_PHOTO.rot, false);
+            return;
+          }
+
+          try {
+            const savedData = localStorage.getItem(STORAGE_KEY_IMG);
+            const savedRot = Number(localStorage.getItem(STORAGE_KEY_ROT));
+            if (savedData && savedData.startsWith('data:image')) {
+              loadPhotoFromDataUrl(savedData, isNaN(savedRot) ? -90 : savedRot, false);
+              return;
+            }
+          } catch (_) {}
+
+          const img = new Image();
+          img.onload = () => {
+            try {
+              const testC = document.createElement('canvas');
+              testC.width = 4; testC.height = 4;
+              const tcx = testC.getContext('2d');
+              tcx.drawImage(img, 0, 0, 4, 4);
+              tcx.getImageData(0, 0, 1, 1);
+
+              loadedImg = img;
+              userPhotoDeg = (img.naturalHeight > img.naturalWidth * 1.15) ? -90 : 0;
+              try { currentPhotoDataUrl = compressImageToDataUrl(img, 1024); } catch (_) {}
+              renderLoadedPhotoToTexture();
+            } catch (_) {
+              photoLoaded = false;
+            }
+          };
+          img.onerror = () => { photoLoaded = false; };
+          img.src = DEFAULT_PHOTO_FILENAME;
+        }
+
+        // Floating Romantic Bokeh Sparks
+        const cGlow = document.createElement('canvas');
+        cGlow.width = 64; cGlow.height = 64;
+        const gCtx = cGlow.getContext('2d');
+        const gg = gCtx.createRadialGradient(32, 32, 0, 32, 32, 32);
+        gg.addColorStop(0.0, 'rgba(255,255,255,1)');
+        gg.addColorStop(0.35, 'rgba(255,180,205,0.55)');
+        gg.addColorStop(1.0, 'rgba(255,100,145,0)');
+        gCtx.fillStyle = gg; gCtx.fillRect(0, 0, 64, 64);
+        const bokehTex = new THREE.CanvasTexture(cGlow);
+
+        const BOKEH_COUNT = IS_MOBILE ? 200 : 340;
+        const kPos = new Float32Array(BOKEH_COUNT * 3);
+        const kMeta = new Float32Array(BOKEH_COUNT * 4);
+        for (let i = 0; i < BOKEH_COUNT; i++) {
+          kPos[i * 3]     = (rand() - 0.5) * 12.0;
+          kPos[i * 3 + 1] = (rand() - 0.5) * 7.5 + 0.45;
+          kPos[i * 3 + 2] = (rand() - 0.5) * 4.2 - 0.5;
+          kMeta[i * 4]     = 0.04 + rand() * 0.085;
+          kMeta[i * 4 + 1] = rand() * Math.PI * 2;
+          kMeta[i * 4 + 2] = 0.3 + rand() * 0.7;
+          kMeta[i * 4 + 3] = rand();
+        }
+        const quad = new THREE.PlaneGeometry(1, 1);
+        const bokehGeo = new THREE.InstancedBufferGeometry();
+        bokehGeo.index = quad.index; bokehGeo.attributes.position = quad.attributes.position; bokehGeo.attributes.uv = quad.attributes.uv;
+        bokehGeo.instanceCount = BOKEH_COUNT;
+        bokehGeo.setAttribute('aPos',  new THREE.InstancedBufferAttribute(kPos, 3));
+        bokehGeo.setAttribute('aMeta', new THREE.InstancedBufferAttribute(kMeta, 4));
+
+        const bokehMesh = new THREE.Mesh(bokehGeo, new THREE.ShaderMaterial({
+          uniforms: { uTex: { value: bokehTex }, uTime: portraitUniforms.uTime, uGlow: portraitUniforms.uGlow },
+          vertexShader: `
+            attribute vec3 aPos; attribute vec4 aMeta;
+            uniform float uTime; uniform float uGlow;
+            varying vec2 vUv; varying vec3 vCol; varying float vAlpha;
+            void main() {
+              vec3 pos = aPos;
+              pos.y += sin(uTime * aMeta.z + aMeta.y) * 0.35;
+              pos.x += cos(uTime * aMeta.z * 0.7 + aMeta.y) * 0.25;
+              vec4 mv = modelViewMatrix * vec4(pos, 1.0);
+              float twinkle = 0.45 + 0.55 * sin(uTime * 2.2 + aMeta.y * 3.0);
+              mv.xy += position.xy * aMeta.x * (0.7 + 0.5 * twinkle);
+              gl_Position = projectionMatrix * mv;
+              vUv = uv;
+              vCol = mix(vec3(1.0, 0.38, 0.56), vec3(0.68, 0.88, 1.0), aMeta.w * 0.55);
+              vAlpha = twinkle * (0.24 + 0.42 * uGlow);
+            }
+          `,
+          fragmentShader: `
+            precision highp float; uniform sampler2D uTex;
+            varying vec2 vUv; varying vec3 vCol; varying float vAlpha;
+            void main() {
+              float g = texture2D(uTex, vUv).r;
+              if (g * vAlpha < 0.015) discard;
+              gl_FragColor = vec4(vCol, g * vAlpha);
+            }
+          `,
+          transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
+        }));
+        bokehMesh.frustumCulled = false;
+        group.add(bokehMesh);
+
+        // Button listeners
+        btnUpload.addEventListener('click', () => photoInput.click());
+        btnPickerCta.addEventListener('click', () => photoInput.click());
+
+        photoInput.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            loadPhotoFromDataUrl(ev.target.result, null, true);
+            if (activeSceneIdx === 2) {
+              timeline = 0;
+              isPlaying = true;
+              btnPlay.textContent = 'Pause';
+            }
+            showToast('Photo loaded! Live korar jonno "Save w/ Photo" click koro.');
+          };
+          reader.readAsDataURL(file);
+        });
+
+        btnRotate.addEventListener('click', () => {
+          if (!loadedImg) { photoInput.click(); return; }
+          userPhotoDeg = (userPhotoDeg + 90) % 360;
+          try { localStorage.setItem(STORAGE_KEY_ROT, String(userPhotoDeg)); } catch (_) {}
+          renderLoadedPhotoToTexture();
+        });
+
+        btnWordMode.addEventListener('click', () => {
+          wordModeIdx = (wordModeIdx + 1) % WORD_MODES.length;
+          btnWordMode.textContent = WORD_MODES[wordModeIdx].label;
+          drawTypographyMask();
+          textMaskTex.needsUpdate = true;
+        });
+
+        btnDensity.addEventListener('click', () => {
+          densityIdx = (densityIdx + 1) % DENSITY_MODES.length;
+          btnDensity.textContent = DENSITY_MODES[densityIdx].label;
+          updateTextScale();
+        });
+
+        // Permanent single-file index.html export with photo + both notes baked inside
+        btnExport.addEventListener('click', () => {
+          if (!currentPhotoDataUrl) {
+            showToast('Agey chobi-ta select koro.');
+            return;
+          }
+          const clone = document.documentElement.cloneNode(true);
+          const cw = clone.querySelector('#canvas-wrap');
+          if (cw) { cw.innerHTML = ''; cw.className = ''; }
+          const bd = clone.querySelector('body');
+          if (bd) bd.className = '';
+          ['#portrait-tools', '#sakura-tools', '#photo-picker-overlay', '#photo-note-card', '#ema-modal', '#toast-msg'].forEach((sel) => {
+            const el = clone.querySelector(sel);
+            if (el) { el.classList.remove('show', 'minimized'); }
+          });
+          const tn = clone.querySelector('#btn-toggle-note');
+          if (tn) tn.textContent = 'Hide';
+          const qb = clone.querySelector('#quote-box');
+          if (qb) qb.classList.remove('visible');
+          const tm = clone.querySelector('#toast-msg');
+          if (tm) tm.textContent = '';
+
+          const startTag = '/*' + '__PHOTO_START__' + '*/';
+          const endTag   = '/*' + '__PHOTO_END__' + '*/';
+          const payload  = startTag + JSON.stringify({ data: currentPhotoDataUrl, rot: userPhotoDeg }) + endTag;
+
+          const scripts = clone.querySelectorAll('script');
+          scripts.forEach((sc) => {
+            const txt = sc.textContent || '';
+            const sIdx = txt.indexOf(startTag);
+            const eIdx = txt.indexOf(endTag);
+            if (sIdx !== -1 && eIdx !== -1 && eIdx > sIdx) {
+              sc.textContent = txt.slice(0, sIdx) + payload + txt.slice(eIdx + endTag.length);
+            }
+          });
+
+          const blob = new Blob(['<!DOCTYPE html>\n' + clone.outerHTML], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'index.html';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+          showToast('index.html downloaded! Ei file-ta live korle chobi ar note permanent thakbe.');
+        });
+
+        tryAutoLoadPhoto();
+
+        return {
+          group,
+          duration: 22.0,
+          stages: ['Typing', 'Portrait', 'Glow', 'Forever'],
+          stageStarts: [0.02, 0.36, 0.62, 0.82],
+          title: 'My Love',
+          subtitle: 'Exact Photo Woven Purely in “I Love You” & “My Love”',
+          quoteBn: '',
+          quoteEn: '',
+          themeClass: 'theme-portrait',
+          showPortraitTools: true,
+          showSakuraTools: false,
+          onEnter() {
+            pickerOverlay.classList.toggle('show', !photoLoaded);
+            photoNoteCard.classList.toggle('show', photoLoaded);
+          },
+          onLeave() {
+            pickerOverlay.classList.remove('show');
+            photoNoteCard.classList.remove('show');
+          },
+          defaultCam() {
+            return { theta: 0.0, phi: Math.PI * 0.5, radius: computeIdealRadius(), targetY: -0.15 };
+          },
+          update(dt, p, camState, autoCam) {
+            portraitUniforms.uTime.value += dt;
+            portraitUniforms.uReveal.value = THREE.MathUtils.clamp(p / 0.36, 0, 1);
+            portraitUniforms.uFocus.value  = THREE.MathUtils.clamp((p - 0.24) / 0.30, 0, 1);
+            portraitUniforms.uGlow.value   = THREE.MathUtils.clamp((p - 0.50) / 0.26, 0, 1);
+
+            if (autoCam) {
+              const t = portraitUniforms.uTime.value;
+              const idealR = computeIdealRadius();
+              camState.goalTheta = Math.sin(t * 0.34) * 0.22;
+              camState.goalPhi   = Math.PI * 0.5 + Math.cos(t * 0.28) * 0.06;
+              if (p < 0.36) {
+                camState.goalRadius = idealR * 1.02;
+                camState.goalTargetY = -0.15;
+              } else if (p < 0.62) {
+                camState.goalRadius = idealR * 0.94;
+                camState.goalTargetY = -0.12;
+              } else if (p < 0.80) {
+                camState.goalRadius = idealR * 0.98;
+                camState.goalTargetY = -0.15;
+              } else {
+                camState.goalRadius = idealR * 1.04;
+                camState.goalTargetY = -0.18;
+              }
+            }
+
+            let stageIdx = 0;
+            if (p >= 0.80) stageIdx = 3;
+            else if (p >= 0.58) stageIdx = 2;
+            else if (p >= 0.34) stageIdx = 1;
+            return { stageIdx, showQuote: false };
+          }
+        };
+      }
+
+      // =========================================================
+      // INITIALIZE ALL 3 SCENES & SWITCHER
+      // =========================================================
+      let activeSceneIdx = 0;
+      let timeline = 0.0;
+      let isPlaying = true;
+      let autoCam = true;
+
+      const camState = {
+        theta: 0.35, phi: 1.18, radius: 10.6, targetY: 0.15,
+        goalTheta: 0.35, goalPhi: 1.18, goalRadius: 10.6, goalTargetY: 0.15
+      };
+
+      const btnPlay    = document.getElementById('btn-play');
+      const btnReplay  = document.getElementById('btn-replay');
+      const btnAutoCam = document.getElementById('btn-autocam');
+      const btnNext    = document.getElementById('btn-next');
+
+      const scenes = [
+        buildChandramallikaScene(),
+        buildSakuraScene(),
+        buildExactPortraitScene()
+      ];
+
+      scenes.forEach((s, idx) => {
+        s.group.visible = idx === 0;
+        scene.add(s.group);
+      });
+
+      const initCam = scenes[0].defaultCam();
+      Object.assign(camState, {
+        theta: initCam.theta, phi: initCam.phi, radius: initCam.radius, targetY: initCam.targetY,
+        goalTheta: initCam.theta, goalPhi: initCam.phi, goalRadius: initCam.radius, goalTargetY: initCam.targetY
+      });
+
+      const titleEl       = document.getElementById('brand-title');
+      const subEl         = document.getElementById('brand-sub');
+      const badgeEl       = document.getElementById('scene-badge');
+      const portraitTools = document.getElementById('portrait-tools');
+      const sakuraTools   = document.getElementById('sakura-tools');
+      const quoteBox      = document.getElementById('quote-box');
+      const quoteBnEl     = document.getElementById('quote-bn');
+      const quoteEnEl     = document.getElementById('quote-en');
+      const stageBtns = [
+        document.getElementById('st-0'),
+        document.getElementById('st-1'),
+        document.getElementById('st-2'),
+        document.getElementById('st-3')
+      ];
+
+      function applySceneUI(idx) {
+        const s = scenes[idx];
+        document.body.className = s.themeClass;
+        titleEl.textContent = s.title;
+        subEl.textContent = s.subtitle;
+        badgeEl.textContent = (idx + 1) + ' / ' + scenes.length;
+        quoteBnEl.textContent = s.quoteBn;
+        quoteEnEl.textContent = s.quoteEn;
+        portraitTools.classList.toggle('show', !!s.showPortraitTools);
+        sakuraTools.classList.toggle('show', !!s.showSakuraTools);
+
+        s.stages.forEach((label, i) => { stageBtns[i].textContent = label; });
+
+        const nextLabel = scenes[(idx + 1) % scenes.length].title;
+        btnNext.innerHTML = 'Next: ' + nextLabel + ' &#10140;';
+      }
+
+      function switchScene(newIdx) {
+        container.classList.add('fading');
+        setTimeout(() => {
+          const prev = scenes[activeSceneIdx];
+          if (prev.onLeave) prev.onLeave();
+          prev.group.visible = false;
+
+          activeSceneIdx = newIdx % scenes.length;
+          const active = scenes[activeSceneIdx];
+          active.group.visible = true;
+          if (active.onEnter) active.onEnter();
+
+          timeline = 0;
+          isPlaying = true;
+          autoCam = true;
+          btnPlay.textContent = 'Pause';
+          btnAutoCam.classList.add('active');
+          quoteBox.classList.remove('visible');
+
+          const c = active.defaultCam();
+          camState.theta = camState.goalTheta = c.theta;
+          camState.phi = camState.goalPhi = c.phi;
+          camState.radius = camState.goalRadius = c.radius;
+          camState.targetY = camState.goalTargetY = c.targetY;
+
+          applySceneUI(activeSceneIdx);
+          container.classList.remove('fading');
+        }, 240);
+      }
+
+      applySceneUI(0);
+
+      stageBtns.forEach((btn, i) => {
+        btn.addEventListener('click', () => {
+          const s = scenes[activeSceneIdx];
+          timeline = s.stageStarts[i] * s.duration;
+          isPlaying = true;
+          btnPlay.textContent = 'Pause';
+        });
+      });
+
+      btnPlay.addEventListener('click', () => {
+        isPlaying = !isPlaying;
+        btnPlay.textContent = isPlaying ? 'Pause' : 'Play';
+      });
+
+      btnReplay.addEventListener('click', () => {
+        timeline = 0;
+        isPlaying = true;
+        autoCam = true;
+        btnPlay.textContent = 'Pause';
+        btnAutoCam.classList.add('active');
+      });
+
+      btnAutoCam.addEventListener('click', () => {
+        autoCam = !autoCam;
+        btnAutoCam.classList.toggle('active', autoCam);
+      });
+
+      btnNext.addEventListener('click', () => switchScene((activeSceneIdx + 1) % scenes.length));
+      badgeEl.addEventListener('click', () => switchScene((activeSceneIdx + 1) % scenes.length));
+
+      // =========================================================
+      // POINTER + TOUCH ORBIT, PINCH ZOOM & 3D BOARD TAP
+      // =========================================================
+      let isDragging = false;
+      let pointerDownX = 0, pointerDownY = 0;
+      let lastX = 0, lastY = 0;
+      let pinchStartDist = 0;
+      let pinchStartRadius = 10.6;
+      const dom = renderer.domElement;
+      const raycaster = new THREE.Raycaster();
+      const pointerNDC = new THREE.Vector2();
+
+      function disableAutoCam() {
+        if (autoCam) {
+          autoCam = false;
+          btnAutoCam.classList.remove('active');
+        }
+      }
+
+      function tryClickHangingBoard(clientX, clientY) {
+        if (activeSceneIdx !== 1) return;
+        const sakura = scenes[1];
+        if (!sakura.emaClickTargets) return;
+        const rect = dom.getBoundingClientRect();
+        pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+        pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(pointerNDC, camera);
+        const hits = raycaster.intersectObjects(sakura.emaClickTargets, false);
+        if (hits.length > 0) {
+          sakura.openEmaModal();
+        }
+      }
+
+      dom.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'touch') return;
+        isDragging = true;
+        pointerDownX = lastX = e.clientX;
+        pointerDownY = lastY = e.clientY;
+        disableAutoCam();
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!isDragging || e.pointerType === 'touch') return;
+        const dx = e.clientX - lastX;
+        const dy = e.clientY - lastY;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        camState.goalTheta -= dx * 0.0065;
+        camState.goalPhi = THREE.MathUtils.clamp(camState.goalPhi - dy * 0.0065, 0.22, 2.75);
+      });
+
+      window.addEventListener('pointerup', (e) => {
+        if (isDragging && e.pointerType !== 'touch') {
+          if (Math.hypot(e.clientX - pointerDownX, e.clientY - pointerDownY) < 6) {
+            tryClickHangingBoard(e.clientX, e.clientY);
+          }
+        }
+        isDragging = false;
+      });
+
+      dom.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        disableAutoCam();
+        camState.goalRadius = THREE.MathUtils.clamp(camState.goalRadius + e.deltaY * 0.008, 1.4, 38.0);
+      }, { passive: false });
+
+      dom.addEventListener('touchstart', (e) => {
+        disableAutoCam();
+        if (e.touches.length === 1) {
+          isDragging = true;
+          pointerDownX = lastX = e.touches[0].clientX;
+          pointerDownY = lastY = e.touches[0].clientY;
+        } else if (e.touches.length === 2) {
+          isDragging = false;
+          pinchStartDist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+          pinchStartRadius = camState.goalRadius;
+        }
+      }, { passive: true });
+
+      dom.addEventListener('touchmove', (e) => {
+        if (e.touches.length === 1 && isDragging) {
+          const dx = e.touches[0].clientX - lastX;
+          const dy = e.touches[0].clientY - lastY;
+          lastX = e.touches[0].clientX;
+          lastY = e.touches[0].clientY;
+          camState.goalTheta -= dx * 0.0075;
+          camState.goalPhi = THREE.MathUtils.clamp(camState.goalPhi - dy * 0.0075, 0.22, 2.75);
+        } else if (e.touches.length === 2 && pinchStartDist > 0) {
+          const dist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+          const ratio = pinchStartDist / Math.max(dist, 10);
+          camState.goalRadius = THREE.MathUtils.clamp(pinchStartRadius * ratio, 1.4, 38.0);
+        }
+      }, { passive: true });
+
+      dom.addEventListener('touchend', (e) => {
+        if (isDragging && e.changedTouches && e.changedTouches.length === 1) {
+          const t = e.changedTouches[0];
+          if (Math.hypot(t.clientX - pointerDownX, t.clientY - pointerDownY) < 10) {
+            tryClickHangingBoard(t.clientX, t.clientY);
+          }
+        }
+        isDragging = false;
+        pinchStartDist = 0;
+      });
+
+      // =========================================================
+      // MAIN ANIMATION LOOP
+      // =========================================================
+      const clock = new THREE.Clock();
+
+      function animate() {
+        requestAnimationFrame(animate);
+        const dt = Math.min(clock.getDelta(), 0.05);
+        const active = scenes[activeSceneIdx];
+
+        if (isPlaying) {
+          timeline = (timeline + dt) % active.duration;
+        }
+
+        const p = timeline / active.duration;
+        const { stageIdx, showQuote } = active.update(dt, p, camState, autoCam);
+
+        stageBtns.forEach((b, i) => b.classList.toggle('active', i === stageIdx));
+        quoteBox.classList.toggle('visible', showQuote);
+
+        const damp = 1 - Math.exp(-dt * 5.2);
+        camState.theta += (camState.goalTheta - camState.theta) * damp;
+        camState.phi += (camState.goalPhi - camState.phi) * damp;
+        camState.radius += (camState.goalRadius - camState.radius) * damp;
+        camState.targetY += (camState.goalTargetY - camState.targetY) * damp;
+
+        camera.position.set(
+          camState.radius * Math.sin(camState.phi) * Math.sin(camState.theta),
+          camState.targetY + camState.radius * Math.cos(camState.phi),
+          camState.radius * Math.sin(camState.phi) * Math.cos(camState.theta)
+        );
+        camera.lookAt(0, camState.targetY, 0);
+
+        renderer.render(scene, camera);
+      }
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      animate();
+    })();
+  </script>
+</body>
+</html>
